@@ -1486,12 +1486,12 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn.copied.reverting .icon-email 
 .proj-about-outside { position: relative; width: max-content; }
 .proj-about-outside > .proj-about-camera-trigger {
   position: absolute;
-  left: calc(100% + 16px);
+  left: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
 }
 @media (max-width: 768px) {
-  .proj-about-fact .proj-about-outside { width: auto; flex-direction: row; align-items: center; gap: 16px; }
+  .proj-about-fact .proj-about-outside { width: auto; flex-direction: row; align-items: center; gap: 8px; }
   .proj-about-outside > span { flex: 0 1 auto; min-width: 0; }
   .proj-about-outside > .proj-about-camera-trigger { position: relative; left: auto; top: auto; transform: none; }
 }
