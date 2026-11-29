@@ -59,7 +59,7 @@
 
   --size-display: clamp(40px, 5.56vw, 160px); /* 80px at 1440px, scales to 160px at 2880px */
   --size-ui:      16px;
-  --size-copy:    14px;
+  --size-copy:    16px;
   --size-icon:    clamp(28px, 3.89vw, 112px); /* scales with display text */
 
   /* Project content headings — shared by every project page. */
@@ -158,7 +158,7 @@ body.sidebar-mode {
      open/close transition, font-size's own transition animates toward a
      single fixed target instead of a moving one, keeping it in sync with
      the sidebar's width transition instead of lagging behind it. */
-  --size-display: clamp(14px, 1.44vw, 32px);
+  --size-display: clamp(16px, 1.44vw, 32px);
   --size-icon: 17px;
 }
 
@@ -603,7 +603,7 @@ nav {
   height: 18px;
   flex-shrink: 0;
   color: var(--color-muted);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0;
   line-height: 18px;
@@ -880,10 +880,14 @@ footer:not(.proj-footer):not(.proj-contact) {
 }
 
 .copyright-glyph {
-  font-size: var(--size-ui);
+  font-size: 20px;
+  line-height: 1;
 }
 
 .copyright {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: var(--size-copy);
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -1027,9 +1031,11 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn.copied.reverting .icon-email 
               transform var(--reveal-duration) cubic-bezier(0, 0.3, 0.24, 1);
 }
 
+/* Release the reveal transform after entry so WebKit video layers can
+   paint normally rather than remaining inside an identity transform. */
 .proj-reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 /* ─── Hero ───────────────────────────────────────────────── */
@@ -3167,7 +3173,14 @@ h1 .proj-inline-link svg {
   /* "Before" is the wider label — min-width matches it so "After" isn't
      a visibly smaller pill next to it. */
   min-width: 76px;
-  padding: 8px 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  /* Center the label without an additional optical offset. */
+  padding: 0 16px;
+  line-height: 1;
   font-family: var(--font);
   font-size: var(--size-copy);
   font-weight: 400;
@@ -3266,13 +3279,22 @@ h1 .proj-inline-link svg {
   flex-shrink: 0;
   gap: 56px;
   padding: 4px 56px;
-  animation: proj-trusted-scroll 72s linear infinite;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.proj-trusted.is-visible .proj-trusted-track {
+  animation: proj-trusted-scroll 72s linear infinite backwards;
+  animation-delay: var(--marquee-start-delay, var(--reveal-duration));
 }
 
 @keyframes proj-trusted-scroll {
-  to {
-    transform: translateX(-100%);
-  }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proj-trusted.is-visible .proj-trusted-track { animation: none; }
 }
 
 .proj-trusted-logo {
@@ -3853,3 +3875,66 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn .email-icons {
 .proj-about-headline-phrase { white-space: nowrap; }
 
 .proj-about-headline { text-wrap: balance; }
+
+/* Optical baseline correction for the compact arrow beside LinkedIn. */
+header .external-link-lockup .nav-external {
+  position: relative;
+  top: 1px;
+}
+
+/* Mobile stages own their backdrop, device inset, and controls as one box. */
+@media (max-width: 768px) {
+  header .external-link-lockup .nav-external { top: 0; }
+
+  .proj-feature-media--screen-bg {
+    width: calc(100% + 2 * var(--grid-margin));
+    margin-inline: calc(-1 * var(--grid-margin));
+    padding: 24px var(--grid-margin);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .proj-feature-media--screen-bg > .proj-feature-media-bg {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    grid-column: auto;
+    grid-row: auto;
+  }
+  #proj-joyful-utilities .proj-feature-media--rear-display {
+    padding: 24px var(--grid-margin);
+  }
+  #proj-joyful-utilities .proj-feature-media--rear-display > .proj-media-card {
+    width: 100%;
+    translate: none;
+  }
+  #proj-joyful-utilities .proj-feature-media--rear-display > .proj-feature-media-bg { inset: 0; }
+
+  #proj-rivian-assistant .proj-assistant-connected .proj-scenario-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    width: 100%;
+  }
+  .proj-assistant-calendar {
+    width: calc(100% + 2 * var(--grid-margin));
+    margin-inline: calc(-1 * var(--grid-margin));
+  }
+  .proj-assistant-calendar > .proj-feature-media {
+    width: 100%;
+    margin: 0;
+  }
+  #proj-rivian-assistant .proj-assistant-example {
+    grid-column: 1;
+    height: auto;
+  }
+  #proj-rivian-assistant .proj-assistant-example .proj-scenario-card { width: 100%; height: auto; }
+  .proj-assistant-example .proj-scenario-media { width: 100%; flex: none; aspect-ratio: 9 / 16; }
+}
+@media (max-width: 600px) {
+  body:not(.sidebar-mode):not(.rail-expanding) .sidebar footer .email-btn { padding-right: 24px; }
+  body:not(.sidebar-mode):not(.rail-expanding) .sidebar footer .email-icons { right: 0; }
+}
+
+/* Button artwork owns its stacking without relying on a reveal transform. */
+.proj-ai-day-cta,
+.proj-scenario-ctrl { isolation: isolate; }
