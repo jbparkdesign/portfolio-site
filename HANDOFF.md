@@ -4,13 +4,14 @@ Continue on the `simplified` branch. The latest refinements build on `54d3567`.
 
 ## Latest approved update — December 4, 2026
 
-- Home role is “Designer at Rivian” beside the name on desktop and beneath it on phones. It enters at 1100ms. Intro uses the approved “approachable, useful, and distinctly Rivian” wording and a fixed 620px desktop measure.
-- Desktop/tablet feature captions use title/link columns 3–4 and body columns 5–10, 24px titles, no divider, and 16px top/32px bottom caption padding. Phones stack title/link above body. Camping and Pet Comfort release links are in their title groups.
-- Assistant closing composition: explanation and bordered real-world clip in columns 1–4; large calendar UI in columns 5–12. Copy: “The Assistant leads with voice, bringing up information and controls when drivers need to review, choose, or act.”
-- Preserve the version selected after Undo: the calendar stage remains 100cqw and crops into its eight-column slot. The left column uses a flexible 56.25cqw minimum height with the clip pushed toward the bottom; it can grow to preserve a 32px text-to-clip gap. The natural-flow / smaller full-screen alternative was reverted.
-- Real-world clip and controls share a 1px divider-colored border. The preview’s 8/7 clip crop and calendar-first phone stack are retained.
-- Eyewear caption now calls Nike Wing “a performance eyewear concept.” The comparison preview remains local and is not part of the published source.
-- Validation: desktop/tablet caption columns, phone stacking and Assistant sizing checked in browser; inline scripts passed Node syntax checks; git diff whitespace check passed.
+- Feature captions now use one left-aligned stack beneath the media: 24px title, 16px/24px body, and an optional release link after the paragraph. The caption has a 660px maximum width, 28px media-to-caption gap, 12px title-to-body gap, and 16px body-to-link gap. The nine feature captions use `proj-section-header--stacked`.
+- Standard desktop section spacers now use 120px rather than 160px. Tablet remains 120px and phone 96px; hero, wide, tight, and end spacers retain their separate treatments.
+- Assistant uses paired media: calendar UI in columns 1–8, bordered real-world clip in 9–12, and a shared stacked caption beneath. Its `proj-assistant-pair` grid preserves the 100cqw calendar stage cropped into eight columns and the shared 56.25cqw media height. Play button and label remain centered within the clip's caption bar.
+- On phones, Assistant reads calendar UI → shared caption → real-world clip; the clip uses a 16/9 frame. The real-world play/stop control still toggles sound and returns to a silent loop.
+- Earlier Work retains its body-only captions and existing carousel controls. Its Nike Wing caption identifies the project as a performance eyewear concept.
+- Home role remains “Designer at Rivian,” with its 1100ms entry, approved introduction, and 620px desktop text measure.
+- Main source contains the selected composition directly, with no layout-study controls or preview helpers. Local comparison previews remain untracked. Stylesheet cache version is 508.
+- Validation: desktop/tablet/390px phone caption alignment, responsive stacking, CTA order, section spacing, Earlier Work grid/control placement, Assistant crop and matched media heights, and video sound/loop toggling checked. Inline scripts, media sources, and link destinations are unchanged. Diff whitespace check passed.
 
 ## Current implementation
 
@@ -18,10 +19,10 @@ Continue on the `simplified` branch. The latest refinements build on `54d3567`.
 - Home has the revised Rivian introduction in a narrower four-column desktop measure.
 - Name starts as JP on load, pauses briefly, expands to Jeffrey Park and stays expanded. No hover collapse; project rail remains JP.
 - Fragment URLs open projects directly and survive refresh; Back/Forward, closing, and Next Project use the existing transitions. Routes: `#rivian-assistant`, `#joyful-utilities`, `#security-access`, `#energy-charging`, `#earlier-work`, `#about`.
-- Rivian Assistant metadata is **Role / Lead IC**. Calendar demo is on the left; real-world video fills the right media height. Its play/stop control and label overlay the bottom-left with 24px insets; clicking anywhere on that card toggles the same behavior.
-- Assistant section heading: **An exercise in restraint.** Body copy uses standard feature columns.
-- Only Assistant has the contact strip. It has a 160px spacer before it, 40px vertical padding, and no extra bottom border. Next Project remains beneath it.
-- Security & Access and Energy & Charging also have 160px before Next Project.
+- Rivian Assistant metadata is **Role / Lead IC**. Calendar demo is on the left; the real-world video fills the right media height. Its centered play/stop control and label sit in a bordered caption bar; clicking the card toggles the same behavior.
+- Assistant section heading: **Restraint, by design.** Its shared stacked caption sits beneath the paired media.
+- Only Assistant has the contact strip. It has a 120px spacer before it, 40px vertical padding, and no extra bottom border. Next Project remains beneath it.
+- Security & Access and Energy & Charging also have 120px before Next Project.
 - Home introduction: “I joined before the first vehicle shipped. Since then, I’ve shaped experiences across the vehicle, app, charging network, and AI assistant.” Home and About link only Rivian plus its arrow, with Rivian Yellow hover/focus; About role reads Product Design at Rivian.
 - Navigation says About on Home and A in the rail, retaining its selected state. Icons remain compact during rail expansion on close; text fades in after the width transition completes. Interrupted transitions have a fallback and reopening clears the temporary state.
 - Close control has a dark translucent backing, 18px glyph and reduced rotation; it animates only on Home/project entry, avoiding project-switch flicker.
