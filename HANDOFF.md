@@ -2,6 +2,16 @@
 
 Continue on the `simplified` branch. The latest refinements build on `54d3567`.
 
+## Latest approved update — December 4, 2026
+
+- Home role is “Designer at Rivian” beside the name on desktop and beneath it on phones. It enters at 1100ms. Intro uses the approved “approachable, useful, and distinctly Rivian” wording and a fixed 620px desktop measure.
+- Desktop/tablet feature captions use title/link columns 3–4 and body columns 5–10, 24px titles, no divider, and 16px top/32px bottom caption padding. Phones stack title/link above body. Camping and Pet Comfort release links are in their title groups.
+- Assistant closing composition: explanation and bordered real-world clip in columns 1–4; large calendar UI in columns 5–12. Copy: “The Assistant leads with voice, bringing up information and controls when drivers need to review, choose, or act.”
+- Preserve the version selected after Undo: the calendar stage remains 100cqw and crops into its eight-column slot. The left column uses a flexible 56.25cqw minimum height with the clip pushed toward the bottom; it can grow to preserve a 32px text-to-clip gap. The natural-flow / smaller full-screen alternative was reverted.
+- Real-world clip and controls share a 1px divider-colored border. The preview’s 8/7 clip crop and calendar-first phone stack are retained.
+- Eyewear caption now calls Nike Wing “a performance eyewear concept.” The comparison preview remains local and is not part of the published source.
+- Validation: desktop/tablet caption columns, phone stacking and Assistant sizing checked in browser; inline scripts passed Node syntax checks; git diff whitespace check passed.
+
 ## Current implementation
 
 - Buildless site: `index.html`, `style.css`, existing fonts and assets.

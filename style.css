@@ -415,7 +415,7 @@ header > nav { grid-column: 2; grid-row: 1; justify-self: end; }
   grid-column: 1 / -1;
   grid-row: 2;
   /* Keep the desktop reading measure stable as the viewport changes. */
-  width: 500px;
+  width: 620px;
   max-width: 100%;
   margin-top: 8px;
   color: var(--color-muted);
@@ -425,9 +425,20 @@ header > nav { grid-column: 2; grid-row: 1; justify-self: end; }
   letter-spacing: var(--tracking-ui);
 }
 
+.home-role {
+  animation: rise-in 0.8s cubic-bezier(0, 0.3, 0.24, 1) 1100ms both;
+  color: var(--color-muted);
+  font-size: var(--size-copy);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-ui);
+  white-space: nowrap;
+}
+.header-branding > .logo { flex-shrink: 0; }
+body.sidebar-mode .home-role { display: none; }
 .home-intro > span { display: block; }
 @media (prefers-reduced-motion: reduce) {
-  .home-intro { animation: none; }
+  .home-role, .home-intro { animation: none; }
 }
 @media (max-width: 1024px) {
   .home-intro { width: 100%; }
@@ -452,6 +463,8 @@ body.sidebar-mode header nav {
 
   header > .header-branding { display: contents; }
   header > .header-branding > .logo { grid-column: 1; grid-row: 1; }
+  .home-role { grid-column: 1 / -1; grid-row: 2; margin-top: 8px; }
+  .home-intro { grid-row: 3; }
   header > .nav { grid-column: 2; grid-row: 1; }
   header > nav { grid-column: 2; grid-row: 1; }
 
@@ -1475,8 +1488,11 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn.copied.reverting .icon-email 
 
 .proj-about-current { gap: 4px; }
 .proj-about-current .proj-body { margin: 0; }
+.home-role .proj-inline-link,
 .home-intro .proj-inline-link,
 .proj-about-current .proj-inline-link { text-decoration: none; align-items: center; gap: 0; }
+.home-role .proj-inline-link:hover,
+.home-role .proj-inline-link:focus-visible,
 .home-intro .proj-inline-link:hover,
 .home-intro .proj-inline-link:focus-visible,
 .proj-about-current .proj-inline-link:hover,
@@ -3604,7 +3620,7 @@ body.home-nav-restored header nav .nav-external {
   .sidebar { min-height: 100svh; }
   .project-panel { min-width: 0; min-height: 100svh; }
   .project-scroll { height: 100svh; }
-  .home-intro { max-width: 520px; }
+  .home-intro { max-width: 620px; }
   .proj-hero-media-bleed { height: auto; aspect-ratio: 16 / 9; max-height: 480px; }
   .proj-hero-split { padding: 32px var(--grid-margin) 0; row-gap: 32px; }
   .proj-hero-split-headline { grid-column: 1 / -1; grid-row: 1; max-width: 22ch; }
@@ -3646,7 +3662,7 @@ body.home-nav-restored header nav .nav-external {
   .sidebar { padding-top: 12px; padding-bottom: 12px; }
   .sidebar .list-row { padding: 12px 16px; }
   .sidebar { --size-display: clamp(20px, 6.5vw, 40px); }
-  .home-intro { margin-top: 16px; padding-right: 8px; }
+  .home-intro { margin-top: 8px; padding-right: 8px; }
   header nav { gap: 0; }
   header nav .nav-link { padding-inline: 12px; }
   header nav .nav-link:last-child { padding-right: 0; }
@@ -3938,3 +3954,37 @@ header .external-link-lockup .nav-external {
 /* Button artwork owns its stacking without relying on a reveal transform. */
 .proj-ai-day-cta,
 .proj-scenario-ctrl { isolation: isolate; }
+
+
+/* Approved feature captions and Assistant composition (December 2026).
+   Caption group: title columns 3–4, copy 5–10. On phones, use one stack.
+   The Assistant retains its full-width cropped UI stage and flexible bottom
+   alignment; the real-world video and controls form one bordered module. */
+.project-panel .proj-section-header--feature {
+  display:grid; grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--grid-gutter);
+  padding:16px 0 32px; align-items:start;
+}
+.project-panel .proj-section-header--feature > .proj-section-left {grid-column:3 / span 2;gap:16px;}
+.project-panel .proj-section-header--feature > .proj-section-right {grid-column:5 / span 6;max-width:none;}
+.project-panel .proj-section-header--feature .proj-section-sub {margin-top:0;font-size:24px;}
+.project-panel .proj-section-header--feature .proj-ai-day-cta {margin-top:0;}
+@media(max-width:768px){
+ .project-panel .proj-section-header--feature {display:flex;flex-direction:column;gap:24px;padding:24px 0;}
+ .project-panel .proj-section-header--feature > .proj-section-left {gap:12px;}
+}
+.project-panel .proj-assistant-example {grid-column:1 / span 4;grid-row:1;height:auto;min-height:56.25cqw;align-self:start;}
+.project-panel .proj-assistant-calendar {grid-column:5 / span 8;grid-row:1;align-self:start;}
+.project-panel .proj-assistant-example .proj-assistant-principle {order:-1;flex:none;justify-content:flex-start;padding:0;margin-bottom:32px;gap:16px;}
+.project-panel .proj-assistant-principle .proj-section-sub {font-size:24px;margin:0;}
+.project-panel #proj-rivian-assistant .proj-assistant-example .proj-scenario-card {height:auto;}
+.project-panel .proj-assistant-example .proj-scenario-media {aspect-ratio:8 / 7;flex:none;}
+.project-panel #proj-rivian-assistant .proj-assistant-example .proj-scenario-card {margin-top:auto;position:relative;border:1px solid var(--color-divider);gap:0;overflow:hidden;}
+.project-panel .proj-assistant-example .proj-assistant-caption-row {position:static;padding:12px 16px;min-height:64px;}
+.project-panel #proj-rivian-assistant .proj-assistant-connected .proj-scenario-track {padding-bottom:0;}
+@media(max-width:768px){
+ .project-panel .proj-assistant-example {grid-column:1 / -1;grid-row:auto;height:auto;min-height:0;}
+ .project-panel .proj-assistant-calendar {grid-column:1 / -1;grid-row:auto;}
+ .project-panel .proj-assistant-example .proj-assistant-caption-row {position:static;}
+ .project-panel #proj-rivian-assistant .proj-assistant-connected .proj-scenario-track {padding-bottom:0;}
+}
