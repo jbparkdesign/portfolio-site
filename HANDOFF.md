@@ -2,6 +2,13 @@
 
 Continue on the `simplified` branch. The latest refinements build on `54d3567`.
 
+## Local charging hero playback fix — December 5, 2026
+
+- The charging hero could stay blank in the in-app browser after starting the preview with Python’s standard static server. Chrome rendered the same valid file; the in-app player advanced its timeline without painting video. The standard server lacked byte-range support.
+- Use `python3 scripts/serve.py --port 8000` for local previews. It serves video ranges with 206 responses, bounded content lengths, suffix/open-ended range support, and 416 responses for unsatisfiable ranges.
+- Energy hero was losslessly remuxed for faststart, moving MP4 metadata ahead of video data. Encoded packet hashes and all 342 decoded frames were verified; full footage, resolution, frame rate, and quality remain unchanged. Original saved in the existing external `portfolio-delivery/originals/` folder and added to its checksum manifest. Source URL now uses `?v=faststart1` to refresh the previous media response.
+- Confirmed visible playback in the in-app browser after a fresh reload and after switching Assistant → Energy; Assistant playback also worked. Live local-server checks passed first, middle, suffix, open-ended, clamped, unsatisfiable, and HEAD requests. The preview command and remuxed asset are included in this update; production verification remains deferred.
+
 ## Charger copy update — December 4, 2026
 
 - Approved replacement for the caption beside the RAN controls: “Two physical buttons made prioritization essential. I carried Rivian’s visual identity into a focused charging flow, with each screen organized around the driver’s next decision.” The first sentence gives context; the ownership sentence retains its contribution shimmer.
@@ -91,7 +98,7 @@ The local implementation includes subsequent browser-comment refinements beyond 
 Run from the repository:
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 scripts/serve.py --port 8000
 ```
 
 Open http://127.0.0.1:8000/ . No dependency installation or build step is needed.
