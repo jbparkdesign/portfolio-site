@@ -2,6 +2,12 @@
 
 Continue on the `simplified` branch. The latest refinements build on `54d3567`.
 
+## Charger copy update — December 4, 2026
+
+- Approved replacement for the caption beside the RAN controls: “Two physical buttons made prioritization essential. I carried Rivian’s visual identity into a focused charging flow, with each screen organized around the driver’s next decision.” The first sentence gives context; the ownership sentence retains its contribution shimmer.
+- The proposed Multi-Factor Drive/mobile approval copy is on hold. Existing Security and mobile app content is unchanged.
+- Local browser check confirmed the new charger paragraph in context; local references, IDs, image alt attributes, and external-link rel attributes passed static preflight. Full production verification is deferred at the user’s request. The public www.jbpark.design domain currently serves the “Good things ahead” holding page.
+
 ## Delivery and content update — December 4, 2026
 
 This update includes the approved Assistant copy and delivery improvements. Preserve the Energy introduction and the 1080px project-rail breakpoint described below. Content-review pages remain local and untracked.
