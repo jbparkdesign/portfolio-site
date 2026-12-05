@@ -1910,7 +1910,7 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
    near-black tints (this file's usual ~11% lightness), the treatment
    all six originally had. */
 .proj-feature-media-bg--rear-display  { background: #9ca8c2; } /* Leisure album art background, sampled directly */
-.proj-feature-media-bg--camping       { background: #516167; } /* campsite paved ground, sampled directly */
+.proj-feature-media-bg--camping       { background: #B4AA99; } /* pale sand coordinated with the sunset campsite */
 .proj-feature-media-bg--climate       { background: #182220; } /* climate: cool teal (no source frame specified) */
 .proj-feature-media-bg--pet-comfort   { background: #ffc000; } /* character's fur, sampled directly */
 .proj-feature-media-bg--calendar      { background: var(--color-slate-panel); } /* calendar/productivity: cool blue (no source frame specified) */
@@ -1935,7 +1935,7 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
   }
 
   /* The colored backplate fills the padded stage, whose height is driven
-     by the screen plus (when present) its comparison toggle below. */
+     by the screen with equal top and bottom padding. */
   .proj-feature-media--screen-bg > .proj-feature-media-bg {
     position: absolute;
     inset: 0;
@@ -1957,16 +1957,6 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
     top: 0;
   }
 
-  .proj-feature-media--screen-bg > .proj-compare-toggle {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    translate: none;
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: center;
-    margin-top: 0;
-  }
 }
 
 /* ─── Impact (project capstone stat, no accompanying media) ──
@@ -3104,13 +3094,6 @@ h1 .proj-inline-link svg {
    both states are visible at once, so which one is active reads at a
    glance instead of requiring the reader to parse the current label. */
 
-.proj-feature-media--screen-bg > .proj-compare-toggle {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: 24px;
-  translate: -50% 0;
-}
 
 #proj-joyful-utilities .proj-feature-media--screen-bg > .proj-media-card {
   position: relative;
@@ -3126,7 +3109,7 @@ h1 .proj-inline-link svg {
 
 .proj-feature-media--rear-display {
   aspect-ratio: 16 / 9;
-  grid-template-rows: 1fr auto 1fr auto 1fr;
+  grid-template-rows: minmax(0, 1fr);
   row-gap: 0;
 }
 
@@ -3140,37 +3123,25 @@ h1 .proj-inline-link svg {
 
 #proj-joyful-utilities .proj-feature-media--rear-display > .proj-media-card {
   top: 0;
-  translate: 0 8px;
-  grid-row: 2;
+  translate: none;
+  grid-row: 1;
+  align-self: center;
   width: 95%;
   justify-self: center;
 }
 
-.proj-feature-media--rear-display > .proj-compare-toggle {
-  position: relative;
-  left: auto;
-  bottom: auto;
-  translate: none;
-  grid-column: 1 / -1;
-  grid-row: 4;
-  justify-self: center;
-}
 
 @media (max-width: 768px) {
   #proj-joyful-utilities .proj-feature-media--rear-display {
     aspect-ratio: auto;
-    grid-template-rows: auto 16px auto;
+    grid-template-rows: auto;
     row-gap: 0;
-    padding-bottom: 16px;
   }
 
   #proj-joyful-utilities .proj-feature-media--rear-display > .proj-media-card {
     grid-row: 1;
   }
 
-  #proj-joyful-utilities .proj-feature-media--rear-display > .proj-compare-toggle {
-    grid-row: 3;
-  }
 
   #proj-joyful-utilities .proj-feature-media--rear-display > .proj-feature-media-bg {
     inset: 0;
@@ -3189,6 +3160,15 @@ h1 .proj-inline-link svg {
   border-radius: 9999px;
   border: none;
   background-color: var(--color-bg);
+}
+
+.proj-compare-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-divider);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 /* The highlight is one shared element that slides between the two
@@ -3553,15 +3533,6 @@ h1 .proj-inline-link svg {
     top: 0;
   }
 
-  .proj-feature-media--screen-bg > .proj-compare-toggle {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    translate: none;
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: center;
-  }
 }
 
 
@@ -3920,6 +3891,17 @@ header .external-link-lockup .nav-external {
   margin: 0;
 }
 .project-panel .proj-section-header--stacked > .proj-section-left { gap: 0; }
+.project-panel .proj-section-header--stacked > .proj-section-left--comparison {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.proj-section-left--comparison > .proj-section-sub { white-space: nowrap; }
+.proj-section-left--comparison > .proj-compare-toggle {
+  align-self: center;
+  flex-shrink: 0;
+}
 .project-panel .proj-section-header--stacked > .proj-section-right { gap: 12px; }
 .project-panel .proj-section-header--stacked .proj-section-sub {
   margin: 0;
