@@ -3608,15 +3608,17 @@ h1 .proj-inline-link svg {
   .proj-hero-split-meta {
     grid-column: 1 / -1;
     grid-row: 2;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gutter);
-    row-gap: 24px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+    width: 100%;
   }
-  .proj-hero-split-intro,
-  .proj-hero-split-meta > .proj-subtext { grid-column: 1 / span 7; }
-  .proj-hero-split-meta > .proj-hero-facts { grid-column: 8 / span 5; margin-top: 0; }
+  .proj-hero-facts {
+    width: 100%;
+    max-width: 540px;
+    margin-top: 0;
+  }
   .proj-section-header--feature .proj-section-left { grid-column: 1 / span 4; }
   .proj-section-header--feature .proj-section-right { grid-column: 5 / span 8; }
   .scroll-meter { padding-bottom: 56px; }
