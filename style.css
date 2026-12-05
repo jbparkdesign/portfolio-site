@@ -166,11 +166,11 @@ body.sidebar-mode {
   --size-icon: 17px;
 }
 
-/* Tablet: sidebar (project list, About/LinkedIn, email) hides entirely
+/* Compact widths: sidebar (project list, About/LinkedIn, email) hides entirely
    while a project is open — the close button is the only way back to
    the home list, which already surfaces all of these. The project page's
    own layout stays desktop-style here; only the sidebar goes away. */
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   body.sidebar-mode .sidebar {
     display: none;
   }
@@ -916,6 +916,7 @@ footer:not(.proj-footer):not(.proj-contact) {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  position: relative;
   padding: 0 16px 0 24px;
   height: 40px;
 }
@@ -942,6 +943,17 @@ footer:not(.proj-footer):not(.proj-contact) {
 .sidebar .email-btn {
   --home-control-right: 36px;
   justify-content: flex-start;
+  margin-left: auto;
+  background-color: var(--color-bg);
+  z-index: 1;
+}
+/* The rail confirmation can overlap the copyright instead of forcing the
+   flex items apart. Its right edge stays fixed while its measured width grows. */
+body.sidebar-mode .sidebar footer .email-btn {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  translate: 0 -50%;
 }
 .email-label-wrap {
   display: inline-flex;
@@ -3587,7 +3599,7 @@ h1 .proj-inline-link svg {
   text-align: center;
 }
 
-/* Tablet composition: use the full page width once the rail is hidden. */
+/* Tablet composition: stack the content below the narrower layout breakpoint. */
 @media (max-width: 1024px) {
   :root {
     --grid-margin: 24px;
