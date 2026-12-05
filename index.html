@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="Jeffrey Park, Designer at Rivian. Design across the vehicle, mobile app, charging network, and AI assistant.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-  <link rel="stylesheet" href="style.css?v=532">
+  <link rel="stylesheet" href="style.css?v=535">
   <script>
     // Applied here (before body renders) rather than in the main script
     // block so a saved light-mode preference doesn't flash dark first.
@@ -2196,6 +2196,15 @@
     let railMotion = null;
     let railMotionSerial = 0;
     let railMotionTimer = null;
+
+    // CSS owns the narrow Home presentation. Clear a temporary copy-label
+    // width when crossing its breakpoint so full labels recover immediately.
+    const narrowHomeControls = window.matchMedia('(max-width: 380px)');
+    narrowHomeControls.addEventListener('change', () => {
+      if (railMotion || document.body.classList.contains('sidebar-mode')) return;
+      clearTimeout(emailWidthTimer);
+      railControls.forEach(control => control.style.removeProperty('width'));
+    });
 
     function updateHomeHeaderMetrics() {
       const header = sidebarEl.querySelector('header');

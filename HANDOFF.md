@@ -2,6 +2,20 @@
 
 Continue on the `simplified` branch. The latest refinements build on `54d3567`.
 
+## Narrow Home icon controls — December 5, 2026
+
+- At viewport widths of 380px and below, Home reuses the rail’s 40px LinkedIn and email icon circles and outlined full-label About pill. This supersedes the initial 320px cutoff and switches before the full email control can wrap near 360px.
+- The narrow email confirmation stays a 40px circle and swaps the envelope for the existing checkmark. Existing aria labels, copy timing, and default full labels are retained. Above 380px full controls return with the restored mobile padding.
+- The mobile footer’s auto-height rule now has enough specificity to override the desktop 40px height. If its contents wrap, the second row can stay within the layout instead of falling below the viewport.
+- The matching breakpoint-change handler clears temporary measured widths. Project sidebar mode and its geometry remain unchanged.
+- Browser checks confirmed visible 40px email/LinkedIn controls at 360px and 380px, then visible full labels and cleared inline widths at 381px, with no horizontal overflow. The prior checkmark/copy-state checks remain applicable. Viewport override was reset. Stylesheet cache version is 535. This update is included in the mobile-controls change.
+
+## Mobile Home button padding — December 5, 2026
+
+- Removed the legacy zero-right-padding overrides from the mobile header links. LinkedIn and About now keep 12px on both sides at widths up to 768px.
+- At widths up to 600px, email keeps 12px on the left, 32px reserved on the right, and its icon inset 12px from the edge. The rounded clip now retains the content’s breathing room in normal, copied, and reverted states.
+- Browser checks at 390px confirmed LinkedIn padding, email normal/copied/reverted padding, and the fixed icon inset. At 320px, the email button stayed within the page without horizontal overflow. The temporary viewport was reset. Rail geometry and JavaScript measurement are unchanged. Stylesheet cache version is 533. This fix is included in the mobile-controls change.
+
 ## Local charging hero playback fix — December 5, 2026
 
 - The charging hero could stay blank in the in-app browser after starting the preview with Python’s standard static server. Chrome rendered the same valid file; the in-app player advanced its timeline without painting video. The standard server lacked byte-range support.
@@ -53,7 +67,7 @@ This update includes the approved Assistant copy and delivery improvements. Pres
 - On phones, Assistant reads calendar UI → shared caption → real-world clip; the clip uses a 16/9 frame. The real-world play/stop control still toggles sound and returns to a silent loop.
 - Earlier Work retains its body-only captions and existing carousel controls. Its Nike Wing caption identifies the project as a performance eyewear concept.
 - Home role remains “Designer at Rivian,” with a shared 600ms entry delay on load and rail return, approved introduction, and 620px desktop text measure.
-- Main source contains the selected composition directly, with no layout-study controls or preview helpers. Local comparison previews remain untracked. Current local stylesheet cache version is 532.
+- Main source contains the selected composition directly, with no layout-study controls or preview helpers. Local comparison previews remain untracked. Current local stylesheet cache version is 535.
 - Sixteen contribution statements on Home and the case-study pages use `contribution-text`. A mostly neutral sheen carries mint (#50E3C2), amber (#F5A623), and violet (#BD10E0) accents in one 1.8-second pass after entrance reveals, then settles to a static color mixed from 75% muted and 25% primary text. The moving highlight uses the palette colors at full strength on a fixed 135-degree diagonal color plane, revealed by the existing 110-degree moving neutral-to-transparent band. The diagonal distributes mint, amber, and violet across the width of the text instead of assigning hues by line height. The background lives on the containing paragraph (Home uses its existing block span), so all wrapped lines share the same physical sweep and each glyph reveals one fixed tint. Each statement plays once per page load; leaving the viewport or hiding the document during a sweep settles it immediately, so scrolling back does not replay it. Reduced-motion, forced-color, print, and selection treatments retain readable static text. Contribution markup preserves all visible wording. Earlier Work is excluded from the shimmer; its captions and dynamic eyewear project labels stay still.
 - Validation: desktop/tablet/390px phone caption alignment, responsive stacking, CTA order, section spacing, Earlier Work grid/control placement, Assistant crop and matched media heights, and video sound/loop toggling checked. Media sources and link destinations are unchanged. Inline JavaScript syntax and diff whitespace checks passed. Contribution shimmer was checked on Home, case-study captions, desktop and 390px mobile, route changes, and the eyewear carousel; no browser errors were reported. The one-time refinement was checked to settle to static text and remain still after scrolling away and back. The paragraph-level highlight was visually checked at three fixed sweep positions on desktop and 390px phone, confirming that transparent contribution glyphs reveal one shared band across wrapped lines while context stays readable; the temporary visual-check page was removed.
 

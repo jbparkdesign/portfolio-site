@@ -3660,7 +3660,6 @@ h1 .proj-inline-link svg {
   .home-intro { margin-top: 8px; padding-right: 8px; }
   header nav { gap: 0; }
   header nav .nav-link { padding-inline: 12px; }
-  header nav .nav-link:last-child { padding-right: 0; }
   footer { padding-inline: 16px; }
   .proj-hero { padding-top: 80px; padding-bottom: 32px; }
   .proj-hero-split { gap: 24px; padding: 32px 16px 0; }
@@ -3715,7 +3714,7 @@ h1 .proj-inline-link svg {
 }
 
 @media (max-width: 600px) {
-  .sidebar footer { height: auto; min-height: 40px; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
+  .sidebar .content-section > footer { height: auto; min-height: 40px; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
   .sidebar footer .email-btn { padding-inline: var(--home-control-left) var(--home-control-right); }
   .sidebar .content-section { gap: 24px; }
 }
@@ -3859,8 +3858,8 @@ header .external-link-lockup .nav-external {
   .proj-assistant-example .proj-scenario-media { width: 100%; flex: none; aspect-ratio: 9 / 16; }
 }
 @media (max-width: 600px) {
-  .sidebar footer .email-btn { --home-control-left: 0px; --home-control-right: 24px; }
-  body:not(.sidebar-mode) .sidebar footer .email-icons { right: 0; }
+  .sidebar footer .email-btn { --home-control-left: 12px; --home-control-right: 32px; }
+  body:not(.sidebar-mode) .sidebar footer .email-icons { right: 12px; }
 }
 
 /* Button artwork owns its stacking without relying on a reveal transform. */
@@ -4038,8 +4037,30 @@ header .external-link-lockup .nav-external {
 
 @media (max-width: 768px) {
   .sidebar header .nav-link { --home-control-left: 12px; --home-control-right: 12px; }
-  .sidebar header .nav-link:last-child { --home-control-right: 0px; }
 }
+
+/* Switch before full Home controls outgrow the narrow viewport. Keep
+   the copied-email confirmation inside the same circle at this size. */
+@media (max-width: 380px) {
+  body:not(.sidebar-mode) .sidebar header nav { gap: 8px; }
+  body:not(.sidebar-mode) .sidebar .nav-link::before { border-color: var(--color-divider); }
+  body:not(.sidebar-mode) .sidebar .nav-link:not(.about-btn) {
+    /* Also constrain intrinsic measurement and in-flight inline widths. */
+    width: 40px !important;
+    padding-inline: 0 !important;
+  }
+  body:not(.sidebar-mode) .sidebar header .nav-link:not(.about-btn) .nav-label,
+  body:not(.sidebar-mode) .sidebar header .nav-external,
+  body:not(.sidebar-mode) .sidebar .email-label-wrap {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+  body:not(.sidebar-mode) .sidebar header .nav-icon-linkedin { opacity: 1; }
+  body:not(.sidebar-mode) .sidebar footer .email-icons { right: 12px; }
+  body:not(.sidebar-mode) .sidebar .email-icons .icon-copy { opacity: 0; }
+  body:not(.sidebar-mode) .sidebar .email-icons .icon-email { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .sidebar .nav-link, .sidebar .nav-link *, .sidebar .nav-link::before { transition: none !important; }
 }
