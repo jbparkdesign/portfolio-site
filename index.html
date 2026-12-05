@@ -6,7 +6,7 @@
   <title>Jeffrey Park, Product Designer</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-  <link rel="stylesheet" href="style.css?v=513">
+  <link rel="stylesheet" href="style.css?v=522">
   <script>
     // Applied here (before body renders) rather than in the main script
     // block so a saved light-mode preference doesn't flash dark first.
@@ -46,7 +46,7 @@
         <span class="home-role">Designer at <a href="https://rivian.com/" class="proj-inline-link" target="_blank" rel="noopener"><span class="external-link-lockup"><span>Rivian</span><svg class="external-link-icon" width="9.08" height="9.08" viewBox="3.165 3.165 11.67 11.67" fill="none" aria-hidden="true"><path d="M4 4H14M14 4V14M14 4L4 14" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></span>
       </div>
       <p class="home-intro">
-        <span>I joined before the first vehicle shipped. Since then, <span class="contribution-text">I’ve made complex technology feel approachable, useful, and distinctly Rivian across the vehicle, app, charging network, and AI assistant.</span></span>
+        <span>I joined before the first vehicle shipped. Since then, <span class="contribution-text">I’ve helped turn Rivian’s technology into experiences that set the brand apart</span> across vehicle, mobile app, charging network, and AI assistant.</span>
       </p>
 
       <nav>
@@ -63,7 +63,6 @@
         </button>
         <a href="#about" class="nav-link about-btn" data-project="about" aria-label="About">
           <span class="nav-label">About</span>
-          <span class="nav-icon nav-icon-about" aria-hidden="true">A</span>
         </a>
         <a href="https://www.linkedin.com/in/jeffreybpark/" target="_blank" rel="noopener" class="nav-link" aria-label="LinkedIn"><span class="external-link-lockup"><span class="nav-label">LinkedIn</span>
           <svg class="nav-icon nav-icon-linkedin" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
@@ -1770,49 +1769,31 @@
 
     const emailBtn = document.querySelector('.email-btn');
     const emailLabel = emailBtn.querySelector('.email-label');
-    const HALF = 100; // each half (exit + enter) = 100ms
+    let emailWidthTimer = null;
+    let emailRevertTimer = null;
+    let emailConfirmTimer = null;
+
+    function emailConfirmationActive() {
+      return emailBtn.classList.contains('copied') && !emailBtn.classList.contains('reverting');
+    }
 
     function getDefaultLabel() {
       return document.body.classList.contains('sidebar-mode') ? 'Email' : 'jbpark.design@gmail.com';
     }
 
-    function swapLabel(text) {
-      // Compact controls have no visible label to slide or measure. An
-      // auto-width measurement here shrank the circle to its icon width.
-      if (document.body.matches('.sidebar-mode, .rail-expanding')) {
-        emailLabel.textContent = text;
-        emailBtn.style.width = (text === 'Copied Email' ? emailLabel.scrollWidth + 56 : 40) + 'px';
-        return;
-      }
-      // Measure current width
-      const fromW = emailBtn.getBoundingClientRect().width;
-      emailBtn.style.width = fromW + 'px';
-
-      // Peek at target width without showing it
-      const originalText = emailLabel.textContent;
-      emailLabel.style.visibility = 'hidden';
+    function swapLabel(text, from = emailBtn.getBoundingClientRect().width) {
       emailLabel.textContent = text;
-      emailBtn.style.width = 'auto';
-      const toW = emailBtn.getBoundingClientRect().width;
-      emailBtn.style.width = fromW + 'px';
-      emailLabel.textContent = originalText;
-      emailLabel.style.visibility = '';
-
-      // Kick off width transition and label slide together
+      const compact = document.body.classList.contains('sidebar-mode');
+      const [target] = measureControlTargets([emailBtn], compact, [from]);
       void emailBtn.offsetWidth;
-      emailBtn.style.width = toW + 'px';
-
-      emailLabel.classList.add('label-exit');
-      setTimeout(() => {
-        emailLabel.textContent = text;
-        emailLabel.classList.remove('label-exit');
-        void emailLabel.offsetWidth; // force reflow so enter animation restarts
-        emailLabel.classList.add('label-enter');
-        setTimeout(() => {
-          emailLabel.classList.remove('label-enter');
-          setTimeout(() => { emailBtn.style.width = ''; }, 200);
-        }, HALF);
-      }, HALF);
+      emailBtn.classList.remove('is-freezing-control');
+      emailBtn.style.width = `${target}px`;
+      clearTimeout(emailWidthTimer);
+      if (railMotion) {
+        armRailMotionFinish();
+      } else {
+        emailWidthTimer = setTimeout(() => emailBtn.style.removeProperty('width'), 450);
+      }
     }
 
     // ── Progressive reveal ────────────────────────────────────
@@ -2049,7 +2030,6 @@
     const ICON_GAP_RATIO          = 0.35; // reserved breathing room before the mouse icon, as a fraction of font-size — keeps "ject" from ever touching it at full progress
 
     let isProjectTransitioning = false;
-    let suppressLabelSwap      = false;
     let meterProgress          = 0; // 0–1, the target
     let meterIdleTimer         = null;
     let meterTweenRaf          = null;
@@ -2139,33 +2119,161 @@
     // this (already in sidebar-mode), which is why only the first open was
     // affected.
     const sidebarEl = document.querySelector('.sidebar');
-    let railExpandTimer = null;
-    function finishRailExpansion() {
-      clearTimeout(railExpandTimer);
-      if (!document.body.classList.contains('rail-expanding')) return;
-      document.body.classList.remove('rail-expanding');
-      // The rail pins the control to a measured pixel width. Release it
-      // when Home's label returns so that width cannot clip the email.
-      emailBtn.style.removeProperty('width');
-      if (!emailBtn.classList.contains('copied')) {
-        emailLabel.textContent = 'jbpark.design@gmail.com';
-        emailLabel.classList.remove('label-exit', 'label-enter');
+    const headerNavLinks = [...document.querySelectorAll('.sidebar header nav .nav-link')];
+    const railControls = [...headerNavLinks, emailBtn];
+    let railMotion = null;
+    let railMotionSerial = 0;
+    let railMotionTimer = null;
+
+    function updateHomeHeaderMetrics() {
+      const header = sidebarEl.querySelector('header');
+      const padding = getComputedStyle(header);
+      const width = Math.min(620, document.documentElement.clientWidth
+        - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight));
+      // Measure copies so a live entrance, shimmer, or reversed transition
+      // keeps its own timeline. The sidebar can be display:none on phones.
+      function measureCopy(selector, styles, prepare) {
+        const probe = header.querySelector(selector).cloneNode(true);
+        probe.setAttribute('aria-hidden', 'true');
+        probe.inert = true;
+        Object.assign(probe.style, {
+          position: 'fixed', display: 'block', visibility: 'hidden',
+          animation: 'none', transition: 'none', transform: 'none',
+          maxWidth: 'none', maxHeight: 'none', height: 'auto',
+          margin: '0', pointerEvents: 'none', ...styles
+        });
+        if (prepare) prepare(probe);
+        document.body.appendChild(probe);
+        const rect = probe.getBoundingClientRect();
+        probe.remove();
+        return rect;
       }
-      document.body.classList.add('home-nav-restored');
+      const intro = measureCopy('.home-intro', { width: `${width}px` });
+      const role = measureCopy('.home-role', { width: 'max-content' });
+      const logo = measureCopy('.logo', { width: 'max-content', display: 'flex' }, probe => {
+        probe.querySelectorAll('*').forEach(part => {
+          part.style.animation = 'none';
+          part.style.transition = 'none';
+        });
+        probe.querySelector('.firstname-clip').style.maxWidth = 'none';
+        probe.querySelector('.lastname-clip').style.maxWidth = 'none';
+        probe.querySelector('.name-space').style.width = '5px';
+      });
+      document.documentElement.style.setProperty('--home-logo-width', `${logo.width}px`);
+      document.documentElement.style.setProperty('--home-intro-width', `${width}px`);
+      document.documentElement.style.setProperty('--home-intro-height', `${Math.ceil(intro.height)}px`);
+      document.documentElement.style.setProperty('--home-role-width', `${Math.ceil(role.width)}px`);
     }
-    if (sidebarEl) {
-      sidebarEl.addEventListener('transitionend', (e) => {
-        if (e.target !== sidebarEl || e.propertyName !== 'width') return;
-        finishRailExpansion();
-        measureScrollMeterSegments();
-        applyScrollMeterProgress(meterProgress);
+
+    function prepareHeaderMotion() {
+      updateHomeHeaderMetrics();
+      if (document.body.classList.contains('header-motion-ready')) return () => {};
+      // An early click can interrupt the initial load. Capture its painted
+      // values before retiring those one-time entrance keyframes.
+      const parts = [
+        ['.firstname-clip', ['max-width']], ['.lastname-clip', ['max-width']],
+        ['.name-space', ['width']], ['.home-role', ['opacity', 'transform']],
+        ['.home-intro', ['opacity', 'transform']]
+      ].map(([selector, properties]) => {
+        const element = sidebarEl.querySelector(selector);
+        const previousStyle = element.getAttribute('style');
+        const current = getComputedStyle(element);
+        const values = properties.map(property => [property, current.getPropertyValue(property)]);
+        values.forEach(([property, value]) => element.style.setProperty(property, value));
+        return { element, previousStyle };
+      });
+      document.body.classList.add('header-motion-ready');
+      return () => parts.forEach(({ element, previousStyle }) => {
+        if (previousStyle === null) element.removeAttribute('style');
+        else element.setAttribute('style', previousStyle);
       });
     }
+
+    function measureControlTargets(controls, compact, from) {
+      controls.forEach(control => control.classList.add('is-measuring-control',
+        compact ? 'is-measuring-rail' : 'is-measuring-home'));
+      const targets = controls.map(control => control.getBoundingClientRect().width);
+      controls.forEach((control, index) => {
+        control.classList.add('is-freezing-control');
+        control.classList.remove('is-measuring-control', 'is-measuring-home', 'is-measuring-rail');
+        control.style.width = `${from[index]}px`;
+      });
+      return targets;
+    }
+
+    function finishRailMotion(serial = railMotion?.serial) {
+      if (!railMotion || serial !== railMotion.serial) return;
+      const moving = [sidebarEl, ...railControls].some(element =>
+        element.getAnimations().some(animation =>
+          animation.transitionProperty === 'width' && animation.playState === 'running'));
+      if (moving) {
+        armRailMotionFinish(60);
+        return;
+      }
+      clearTimeout(railMotionTimer);
+      railMotion = null;
+      document.body.classList.remove('rail-expanding', 'rail-collapsing');
+      railControls.forEach(control => control.style.removeProperty('width'));
+    }
+
+    function armRailMotionFinish(delay = 460) {
+      clearTimeout(railMotionTimer);
+      const serial = railMotion?.serial;
+      railMotionTimer = setTimeout(() => finishRailMotion(serial), delay);
+    }
+
+    function setRailMode(compact) {
+      const from = railControls.map(control => control.getBoundingClientRect().width);
+      const animate = window.matchMedia('(min-width: 1025px)').matches
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      clearTimeout(emailWidthTimer);
+      clearTimeout(railMotionTimer);
+      const releaseHeader = prepareHeaderMotion();
+      if (!emailConfirmationActive()) emailLabel.textContent = compact ? 'Email' : 'jbpark.design@gmail.com';
+      const targets = measureControlTargets(railControls, compact, from);
+      // Commit the painted widths and header state before applying targets.
+      void sidebarEl.offsetWidth;
+      railControls.forEach(control => control.classList.remove('is-freezing-control'));
+      document.body.classList.remove('rail-expanding', 'rail-collapsing', 'home-nav-restored');
+      document.body.classList.toggle('sidebar-mode', compact);
+      releaseHeader();
+      sidebarEl.querySelector('.home-role').inert = compact;
+      sidebarEl.querySelector('.home-intro').inert = compact;
+      if (animate) {
+        railMotion = { serial: ++railMotionSerial, compact };
+        document.body.classList.add(compact ? 'rail-collapsing' : 'rail-expanding');
+        railControls.forEach((control, index) => { control.style.width = `${targets[index]}px`; });
+        armRailMotionFinish();
+      } else {
+        railMotion = null;
+        railControls.forEach(control => control.style.removeProperty('width'));
+      }
+    }
+
+    railControls.forEach(control => {
+      for (const eventType of ['transitionend', 'transitioncancel']) {
+        control.addEventListener(eventType, event => {
+          if (event.target === control && event.propertyName === 'width') {
+            requestAnimationFrame(() => finishRailMotion());
+          }
+        });
+      }
+    });
+    sidebarEl.addEventListener('transitionend', event => {
+      if (event.target !== sidebarEl || event.propertyName !== 'width') return;
+      finishRailMotion();
+      measureScrollMeterSegments();
+      applyScrollMeterProgress(meterProgress);
+    });
+    updateHomeHeaderMetrics();
+    document.fonts.ready.then(updateHomeHeaderMetrics);
 
     let meterResizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(meterResizeTimer);
       meterResizeTimer = setTimeout(() => {
+        updateHomeHeaderMetrics();
+        finishRailMotion();
         measureScrollMeterSegments();
         applyScrollMeterProgress(meterProgress);
       }, 150);
@@ -2187,12 +2295,10 @@
       const target = nextProjectRow();
       if (!target) return;
       isProjectTransitioning = true;
-      suppressLabelSwap      = true;
       resetScrollMeter();
       target.click();
       setTimeout(() => {
         isProjectTransitioning = false;
-        suppressLabelSwap      = false;
       }, 500);
     }
 
@@ -2258,10 +2364,8 @@
     }
 
     function enterProject() {
-      clearTimeout(railExpandTimer);
-      document.body.classList.remove('rail-expanding', 'home-nav-restored');
       const alreadyOpen = document.body.classList.contains('sidebar-mode');
-      document.body.classList.add('sidebar-mode');
+      if (!alreadyOpen) setRailMode(true);
       // Project-to-project navigation keeps the shared close control steady.
       if (!alreadyOpen) {
         closeBtn.classList.remove('is-exiting', 'is-entering');
@@ -2272,7 +2376,6 @@
       lastScrollY = 0;
       resetScrollMeter();
       updateScrollMeterVisibility();
-      if (!suppressLabelSwap && !alreadyOpen && !emailBtn.classList.contains('copied')) swapLabel('Email');
     }
 
     function exitProject({ historyMode = 'push' } = {}) {
@@ -2281,18 +2384,10 @@
         return;
       }
       resetProjectHeroes();
-      const holdRailIcons = document.body.classList.contains('sidebar-mode')
-        && window.matchMedia('(min-width: 1025px)').matches
-        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.body.classList.toggle('rail-expanding', holdRailIcons);
-      document.body.classList.remove('home-nav-restored', 'sidebar-mode');
-      // Width transitionend is authoritative; the fallback also handles
-      // a resize or another interruption that cancels that transition.
-      if (holdRailIcons) railExpandTimer = setTimeout(finishRailExpansion, 450);
+      setRailMode(false);
       closeBtn.classList.remove('is-entering');
       void closeBtn.offsetWidth;
       closeBtn.classList.add('is-exiting');
-      if (!suppressLabelSwap && !emailBtn.classList.contains('copied')) swapLabel('jbpark.design@gmail.com');
       document.querySelectorAll('.list-row').forEach(r => r.classList.remove('active'));
       aboutBtn.classList.remove('active');
       aboutBtn.removeAttribute('aria-current');
@@ -2437,7 +2532,7 @@
       }, { threshold: 0.2 });
       statements.forEach(statement => observer.observe(statement));
       document.addEventListener('transitionend', event => {
-        if (event.propertyName === 'opacity' && event.target.matches('.proj-reveal')) syncAll();
+        if (event.propertyName === 'opacity' && event.target.matches('.proj-reveal, .home-intro')) syncAll();
       });
       document.addEventListener('animationend', event => {
         if (event.animationName === 'contribution-shimmer' && event.target.matches('.contribution-host')) {
@@ -2452,12 +2547,17 @@
     function copyEmail() {
       const email = 'jbpark.design@gmail.com';
       const onSuccess = () => {
+        const from = emailBtn.getBoundingClientRect().width;
+        clearTimeout(emailRevertTimer);
+        clearTimeout(emailConfirmTimer);
+        emailBtn.classList.remove('reverting');
         emailBtn.classList.add('copied');
-        swapLabel('Copied Email');
-        setTimeout(() => {
+        swapLabel('Copied Email', from);
+        emailRevertTimer = setTimeout(() => {
+          const from = emailBtn.getBoundingClientRect().width;
           emailBtn.classList.add('reverting');
-          swapLabel(getDefaultLabel());
-          setTimeout(() => {
+          swapLabel(getDefaultLabel(), from);
+          emailConfirmTimer = setTimeout(() => {
             emailBtn.classList.remove('copied', 'reverting');
           }, 200);
         }, 2200);

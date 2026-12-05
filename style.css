@@ -78,6 +78,7 @@
   --grid-columns: 12;
   --grid-margin:  40px;
   --grid-gutter:  24px;
+  --metadata-row-gap: 8px;
 
   /* Vertical spacing scale for project pages. */
   --space-1: 40px;
@@ -429,7 +430,8 @@ header > nav { grid-column: 2; grid-row: 1; justify-self: end; }
 }
 
 .home-role {
-  animation: rise-in 0.8s cubic-bezier(0, 0.3, 0.24, 1) 1100ms both;
+  --home-role-enter-delay: 600ms;
+  animation: rise-in 0.8s cubic-bezier(0, 0.3, 0.24, 1) var(--home-role-enter-delay) both;
   color: var(--color-muted);
   font-size: var(--size-copy);
   font-weight: 400;
@@ -438,6 +440,12 @@ header > nav { grid-column: 2; grid-row: 1; justify-self: end; }
   white-space: nowrap;
 }
 .header-branding > .logo { flex-shrink: 0; }
+/* Keep the role at the full name's final x while its letters expand. */
+@media (min-width: 769px) {
+  body:not(.sidebar-mode) .header-branding > .logo {
+    min-width: var(--home-logo-width, 98.86px);
+  }
+}
 body.sidebar-mode .home-role { display: none; }
 .home-intro > span { display: block; }
 @media (prefers-reduced-motion: reduce) {
@@ -567,9 +575,6 @@ body.sidebar-mode .name-space { width: 0; animation: none; }
 }
 
 
-/* Sidebar mode: keep labels + arrow visible */
-body:is(.sidebar-mode, .rail-expanding) .nav-link { padding: 0 10px; }
-
 /* ─── Nav links ──────────────────────────────────────────── */
 nav {
   display: flex;
@@ -602,7 +607,8 @@ nav {
   inset: 0;
   border-radius: 9999px;
   background-color: transparent;
-  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  border: 1px solid transparent;
+  transition: background-color .2s cubic-bezier(0, .3, .24, 1), border-color .4s cubic-bezier(0, .3, .24, 1);
   z-index: -1;
 }
 
@@ -614,44 +620,63 @@ nav {
 
 .nav-icon { display: none; }
 .nav-icon-linkedin { color: currentColor; }
-.nav-icon-about {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  color: var(--color-muted);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 18px;
-  text-align: center;
+/* Controls keep one layout while the rail and their measured widths morph. */
+.sidebar .nav-link {
+  --home-control-left: 16px;
+  --home-control-right: 16px;
+  flex: 0 0 auto;
+  isolation: isolate;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-inline: var(--home-control-left) var(--home-control-right);
+  transition: width .4s cubic-bezier(0, .3, .24, 1),
+              padding .4s cubic-bezier(0, .3, .24, 1), color .2s ease;
 }
-
-.about-btn:hover .nav-icon-about {
-  color: var(--black-brand);
-}
-
-:root[data-theme="light"] .about-btn:hover .nav-icon-about {
-  color: var(--color-hover-text);
-}
-
-body:is(.sidebar-mode, .rail-expanding) .nav-link {
-  justify-content: center;
-  width: 40px;
-  padding: 0;
-}
-
-body:is(.sidebar-mode, .rail-expanding) .nav-link::before {
-  border: 1px solid var(--color-divider);
-}
-
-body:is(.sidebar-mode, .rail-expanding) .nav-link .nav-label,
-body:is(.sidebar-mode, .rail-expanding) .nav-link .nav-external { display: none; }
-body:is(.sidebar-mode, .rail-expanding) .nav-link .nav-icon {
+.sidebar header .nav-link .nav-label,
+.sidebar header .nav-link .nav-external {
   display: inline-block;
-  top: 0;
+  opacity: 1;
+  transition: opacity .16s ease .18s;
 }
-body:is(.sidebar-mode, .rail-expanding) .nav-link .nav-icon-linkedin { display: block; }
-body:is(.sidebar-mode, .rail-expanding) .nav-link .nav-icon-about { display: block; }
+.sidebar header .nav-link .nav-icon-linkedin {
+  display: block;
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity .1s ease;
+}
+body.sidebar-mode .sidebar .nav-link { width: 40px; padding-inline: 0; }
+body.sidebar-mode .sidebar .nav-link::before { border-color: var(--color-divider); }
+body.sidebar-mode .sidebar header .nav-link:not(.about-btn) .nav-label,
+body.sidebar-mode .sidebar header .nav-external {
+  opacity: 0;
+  transition-delay: 0s;
+  transition-duration: .1s;
+}
+body.sidebar-mode .sidebar header .nav-link .nav-icon-linkedin {
+  opacity: 1;
+  transition: opacity .16s ease .16s;
+}
+body.sidebar-mode .sidebar .about-btn { width: auto; padding-inline: 12px; }
+
+/* Intrinsic targets are measured synchronously, then current widths are
+   restored before paint. Disabling transitions here also supports reversals. */
+.sidebar .nav-link.is-measuring-control,
+.sidebar .nav-link.is-freezing-control { transition: none !important; }
+.sidebar .nav-link.is-measuring-home {
+  width: max-content !important;
+  padding-inline: var(--home-control-left) var(--home-control-right) !important;
+}
+.sidebar .nav-link.is-measuring-rail { width: 40px !important; padding-inline: 0 !important; }
+.sidebar .about-btn.is-measuring-rail { width: max-content !important; padding-inline: 12px !important; }
+.sidebar .email-btn.copied:not(.reverting).is-measuring-rail {
+  width: max-content !important;
+  padding-inline: 16px 36px !important;
+}
+body.header-motion-ready .sidebar header nav .nav-link,
+body.header-motion-ready .sidebar footer .email-btn { animation: none; }
 
 
 .nav-link:hover {
@@ -667,7 +692,7 @@ body:is(.sidebar-mode, .rail-expanding) .nav-link .nav-icon-about { display: blo
 }
 
 .about-btn.active::before { background-color: var(--color-hover-bg); }
-.about-btn.active .nav-icon-about { color: var(--color-hover-text); }
+.about-btn.active { color: var(--color-hover-text); }
 
 
 .nav-link:hover::before {
@@ -913,127 +938,60 @@ footer:not(.proj-footer):not(.proj-contact) {
 
 /* ─── Email button states ────────────────────────────────── */
 
-/* Label: clipped wrapper + sliding inner span */
+/* Labels remain in the same flow; all three icons share one fixed box. */
+.sidebar .email-btn {
+  --home-control-right: 36px;
+  justify-content: flex-start;
+}
 .email-label-wrap {
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
+  overflow: hidden;
   margin-right: 4px;
+  opacity: 1;
+  transition: opacity .16s ease .18s;
 }
-.email-label {
-  white-space: nowrap;
-  display: inline-block;
-}
-.email-label.label-exit {
-  animation: label-exit 0.1s cubic-bezier(0, 0.3, 0.24, 1) forwards;
-}
-.email-label.label-enter {
-  animation: label-enter 0.1s cubic-bezier(0, 0.3, 0.24, 1) forwards;
-}
-@keyframes label-exit {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-110%); }
-}
-@keyframes label-enter {
-  from { transform: translateY(110%); }
-  to   { transform: translateY(0); }
-}
-
-/* Smooth width transition between label states */
-.email-btn {
-  transition: color 0.2s cubic-bezier(0, 0.3, 0.24, 1), width 0.2s cubic-bezier(0, 0.3, 0.24, 1);
-}
-
-/* Icon container: stacked via grid, sized to match out-link icon */
-.email-icons {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
+.email-label { white-space: nowrap; display: inline-block; }
+.email-btn .email-icons {
   display: grid;
-  /* Fixed track: otherwise the row auto-sizes to the 15.5px check icon and
-     hangs 1.5px past the 14px box, shifting both icons off-center. */
-  grid-template: 14px / 14px;
-  place-items: center;
-}
-.icon-email,
-.icon-copy,
-.icon-thumb {
-  grid-area: 1 / 1;
-  transform-origin: center;
-}
-/* Cancels .nav-link svg's 1px optical nudge (tuned for the arrow glyph in
-   out-links), which pushed these two below the button's true center.
-   Two-class selector so it outranks `.nav-link svg`. */
-.email-icons .icon-copy,
-.email-icons .icon-thumb {
-  top: 0;
-}
-.icon-email { display: none; }
-.icon-thumb { opacity: 0; }
-
-/* In the compact project sidebar the email action becomes a single
-   recognizable icon, then the existing checkmark confirms a copy. */
-body:is(.sidebar-mode, .rail-expanding) .email-label-wrap { display: none; }
-body:is(.sidebar-mode, .rail-expanding) .email-btn {
-  width: 40px;
-  padding: 0;
-  justify-content: center;
-}
-body:is(.sidebar-mode, .rail-expanding) .email-icons {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  translate: 0 -50%;
   width: 16px;
   height: 16px;
   grid-template: 16px / 16px;
+  place-items: center;
+  transition: right .4s cubic-bezier(0, .3, .24, 1);
 }
-body:is(.sidebar-mode, .rail-expanding) .email-icons .icon-email { display: block; }
-body:is(.sidebar-mode, .rail-expanding) .email-icons .icon-copy { display: none; }
-body:is(.sidebar-mode, .rail-expanding) .email-btn.copied .icon-email {
-  animation: icon-out-ccw 0.2s cubic-bezier(0, 0.3, 0.24, 1) forwards;
+.email-icons .icon-email,
+.email-icons .icon-copy,
+.email-icons .icon-thumb {
+  display: block;
+  grid-area: 1 / 1;
+  top: 0;
+  opacity: 0;
+  transition: opacity .16s ease;
 }
-body:is(.sidebar-mode, .rail-expanding) .email-btn.copied.reverting .icon-email {
-  animation: icon-in-ccw 0.2s cubic-bezier(0, 0.3, 0.24, 1) forwards;
-}
+.email-icons .icon-copy { opacity: 1; }
+body.sidebar-mode .sidebar .email-btn .email-label-wrap { opacity: 0; transition-delay: 0s; }
+body.sidebar-mode .sidebar .email-btn .email-icons { right: 12px; }
+body.sidebar-mode .sidebar .email-btn .icon-copy { opacity: 0; }
+body.sidebar-mode .sidebar .email-btn .icon-email { opacity: 1; }
+body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) { width: auto; padding-inline: 16px 36px; }
+body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap { opacity: 1; transition-delay: 0s; }
+.sidebar .email-btn.copied:not(.reverting) .email-icons .icon-copy,
+.sidebar .email-btn.copied:not(.reverting) .email-icons .icon-email { opacity: 0; }
+.sidebar .email-btn.copied:not(.reverting) .email-icons .icon-thumb { opacity: 1; }
+.icon-thumb-check { stroke: currentColor; transition: stroke .2s ease; }
 
-/* Standalone confirmation check inherits the button's rest and hover colors. */
-.icon-thumb-check {
-  stroke: currentColor;
-  transition: stroke 0.2s cubic-bezier(0, 0.3, 0.24, 1);
-}
-
-/* Copied: icon animations — counter-clockwise both in and out, matching
-   the revert direction below, so the two icons always rotate the same
-   way rather than alternating CW/CCW depending on which transition. */
-.email-btn.copied .icon-copy {
-  animation: icon-out-ccw 0.2s cubic-bezier(0, 0.3, 0.24, 1) forwards;
-}
-.email-btn.copied .icon-thumb {
-  animation: icon-in-ccw 0.2s cubic-bezier(0, 0.3, 0.24, 1) forwards;
-}
 
 @keyframes btn-press {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(0.94); }
+  0% { transform: scale(1); }
+  40% { transform: scale(.94); }
   100% { transform: scale(1); }
 }
-
-/* Revert: same counter-clockwise direction, swapped back (overrides the
-   .copied rules above). */
-.email-btn.copied.reverting .icon-thumb {
-  animation: icon-out-ccw 0.2s cubic-bezier(0, 0.3, 0.24, 1) forwards;
-}
-.email-btn.copied.reverting .icon-copy {
-  animation: icon-in-ccw 0.2s cubic-bezier(0, 0.3, 0.24, 1) forwards;
-}
-
-@keyframes icon-out-ccw {
-  from { opacity: 1; }
-  to   { opacity: 0; }
-}
-
-@keyframes icon-in-ccw {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
 
 /* ═══════════════════════════════════════════════════════════
    PROJECT PAGE
@@ -1424,7 +1382,7 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn.copied.reverting .icon-email 
 .proj-about-facts {
   display: flex;
   flex-direction: column;
-  gap: clamp(24px, 2.9vh, 32px);
+  gap: var(--metadata-row-gap);
 }
 
 .proj-about-facts { position: relative; z-index: 2; width: 100%; max-width: 600px; }
@@ -1440,11 +1398,9 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn.copied.reverting .icon-email 
   content: '';
   grid-column: 2;
   grid-row: 1;
-  align-self: start;
+  /* An empty rule's bottom edge participates in the text baseline group. */
+  align-self: baseline;
   border-bottom: 1px solid var(--color-divider);
-  margin-top: calc(1.5em - 4px);
-  font-size: var(--size-copy);
-  line-height: 1.5;
 }
 .proj-about-fact-label { grid-column: 1; grid-row: 1; white-space: nowrap; }
 .proj-about-fact-value { grid-column: 3; grid-row: 1; min-width: 0; text-align: left; }
@@ -1689,7 +1645,7 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn.copied.reverting .icon-email 
 .proj-hero-facts {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--metadata-row-gap);
   margin-top: auto;
 }
 
@@ -1742,8 +1698,7 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn.copied.reverting .icon-email 
   grid-row: 1;
   min-width: 8px;
   border-bottom: 1px solid var(--color-divider);
-  align-self: start;
-  margin-top: calc(1.5em - 4px);
+  align-self: baseline;
 }
 
 .proj-hero-fact-value {
@@ -3663,20 +3618,6 @@ h1 .proj-inline-link svg {
   text-align: center;
 }
 
-/* Restore text only after the compact rail has finished expanding. */
-@keyframes nav-label-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-body.home-nav-restored header nav .nav-label,
-body.home-nav-restored header nav .nav-external {
-  animation: nav-label-in 0.16s ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  body.home-nav-restored header nav .nav-label,
-  body.home-nav-restored header nav .nav-external { animation: none; }
-}
-
 /* Tablet composition: use the full page width once the rail is hidden. */
 @media (max-width: 1024px) {
   :root {
@@ -3792,7 +3733,7 @@ body.home-nav-restored header nav .nav-external {
 
 @media (max-width: 600px) {
   .sidebar footer { height: auto; min-height: 40px; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
-  .sidebar footer .email-btn { padding-inline: 0; }
+  .sidebar footer .email-btn { padding-inline: var(--home-control-left) var(--home-control-right); }
   .sidebar .content-section { gap: 24px; }
 }
 
@@ -3837,50 +3778,6 @@ body.home-nav-restored header nav .nav-external {
   vertical-align: baseline;
 }
 
-/* Anchor confirmation icons while the adjacent label changes width. */
-.email-btn { padding-right: 36px; }
-.email-btn .email-icons {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  translate: 0 -50%;
-  width: 16px;
-  height: 16px;
-  grid-template: 16px / 16px;
-}
-body:is(.sidebar-mode, .rail-expanding) .email-btn .email-icons {
-  position: static;
-  translate: none;
-}
-
-/* Keep the label measurable while the rail control animates between widths. */
-body:is(.sidebar-mode, .rail-expanding) .sidebar footer .email-btn {
-  padding: 0;
-  overflow: hidden;
-}
-body:is(.sidebar-mode, .rail-expanding) .email-btn .email-label-wrap {
-  display: block;
-  position: absolute;
-  left: 16px;
-  right: 36px;
-  margin-right: 0;
-  top: 50%;
-  translate: 0 -50%;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s cubic-bezier(0, 0.3, 0.24, 1);
-}
-body:is(.sidebar-mode, .rail-expanding) .email-btn.copied:not(.reverting) .email-label-wrap {
-  opacity: 1;
-}
-body:is(.sidebar-mode, .rail-expanding) .email-btn .email-icons {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  translate: 0 -50%;
-}
-
 /* Give desktop facts the full canvas while preserving the original value start. */
 @media (min-width: 1025px) {
   .proj-about-content-col { min-width: 0; }
@@ -3906,7 +3803,7 @@ body:is(.sidebar-mode, .rail-expanding) .email-btn .email-icons {
   }
   .proj-about-photo--1 { left: calc(var(--about-photo-width) * 0.026); }
   .proj-about-photo--2 { left: calc(var(--about-photo-width) * 1.026 - var(--about-photo-overlap, 0px)); right: auto; top: 72px; }
-  .proj-about-facts { max-width: none; gap: 24px; }
+  .proj-about-facts { max-width: none; gap: var(--metadata-row-gap); }
   .proj-about-fact { grid-template-columns: max-content minmax(16px, 1fr) minmax(0, calc(72% - 16px)); column-gap: 8px; }
   .proj-about-fact::before { display: block; }
   .proj-about-fact-label { grid-column: 1; white-space: nowrap; }
@@ -3979,8 +3876,8 @@ header .external-link-lockup .nav-external {
   .proj-assistant-example .proj-scenario-media { width: 100%; flex: none; aspect-ratio: 9 / 16; }
 }
 @media (max-width: 600px) {
-  body:not(.sidebar-mode):not(.rail-expanding) .sidebar footer .email-btn { padding-right: 24px; }
-  body:not(.sidebar-mode):not(.rail-expanding) .sidebar footer .email-icons { right: 0; }
+  .sidebar footer .email-btn { --home-control-left: 0px; --home-control-right: 24px; }
+  body:not(.sidebar-mode) .sidebar footer .email-icons { right: 0; }
 }
 
 /* Button artwork owns its stacking without relying on a reveal transform. */
@@ -4143,4 +4040,118 @@ header .external-link-lockup .nav-external {
     aspect-ratio: 16 / 9;
     flex: none;
   }
+}
+
+@media (max-width: 768px) {
+  .sidebar header .nav-link { --home-control-left: 12px; --home-control-right: 12px; }
+  .sidebar header .nav-link:last-child { --home-control-right: 0px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar .nav-link, .sidebar .nav-link *, .sidebar .nav-link::before { transition: none !important; }
+}
+
+/* Header only. Add header-motion-ready before the first route transition.
+   Before that marker exists, the original page-load keyframes are untouched. */
+body.header-motion-ready .firstname-clip,
+body.header-motion-ready .lastname-clip,
+body.header-motion-ready .name-space,
+body.header-motion-ready .home-role,
+body.header-motion-ready .home-intro {
+  animation: none;
+}
+
+body.header-motion-ready .firstname-clip {
+  max-width: 56px;
+  transition: max-width .4s cubic-bezier(0, .3, .24, 1);
+}
+body.header-motion-ready .lastname-clip {
+  max-width: 40px;
+  transition: max-width .4s cubic-bezier(0, .3, .24, 1);
+}
+body.header-motion-ready .name-space {
+  width: 5px;
+  transition: width .4s cubic-bezier(0, .3, .24, 1);
+}
+body.header-motion-ready.sidebar-mode .firstname-clip,
+body.header-motion-ready.sidebar-mode .lastname-clip { max-width: 0; }
+body.header-motion-ready.sidebar-mode .name-space { width: 0; }
+
+body.header-motion-ready .header-branding {
+  column-gap: clamp(12px, 1.6vw, 24px);
+  transition: column-gap .4s cubic-bezier(0, .3, .24, 1);
+}
+body.header-motion-ready.sidebar-mode .header-branding { column-gap: 0; }
+
+body.header-motion-ready .home-role {
+  display: block;
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: var(--home-role-width, 400px);
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    max-width .4s cubic-bezier(0, .3, .24, 1),
+    /* Match rise-in's 10px / 800ms motion after the geometry settles. */
+    transform .8s cubic-bezier(0, .3, .24, 1) var(--home-role-enter-delay),
+    opacity .8s cubic-bezier(0, .3, .24, 1) var(--home-role-enter-delay),
+    visibility 0s;
+}
+body.header-motion-ready.sidebar-mode .home-role {
+  max-width: 0;
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    max-width .4s cubic-bezier(0, .3, .24, 1),
+    transform .08s ease-out,
+    opacity .08s ease-out,
+    visibility 0s .08s;
+}
+
+/* Keep the second row measurable while its child collapses. On phones the
+   existing role row and intro grid-row:3 remain in force. */
+body.header-motion-ready .sidebar > header { grid-template-rows: 40px auto; }
+body.header-motion-ready .home-intro {
+  display: block;
+  width: var(--home-intro-width, 620px);
+  max-width: none;
+  min-height: 0;
+  max-height: var(--home-intro-height, 168px);
+  overflow: hidden;
+  margin-top: 8px;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    max-height .4s cubic-bezier(0, .3, .24, 1),
+    transform .8s cubic-bezier(0, .3, .24, 1) .4s,
+    margin-top .4s cubic-bezier(0, .3, .24, 1),
+    opacity .8s cubic-bezier(0, .3, .24, 1) .4s,
+    visibility 0s;
+}
+body.header-motion-ready.sidebar-mode .home-intro {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    max-height .4s cubic-bezier(0, .3, .24, 1),
+    transform .08s ease-out,
+    margin-top .4s cubic-bezier(0, .3, .24, 1),
+    opacity .08s ease-out,
+    visibility 0s .08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.header-motion-ready .firstname-clip,
+  body.header-motion-ready .lastname-clip,
+  body.header-motion-ready .name-space,
+  body.header-motion-ready .header-branding,
+  body.header-motion-ready .home-role,
+  body.header-motion-ready .home-intro { transition: none; }
 }
