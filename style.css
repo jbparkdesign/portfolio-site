@@ -2134,18 +2134,16 @@ h1 .proj-inline-link svg {
 .contribution-text,
 .contribution-host {
   --contribution-rest: var(--color-text);
-  --contribution-mint: var(--color-text);
-  --contribution-amber: var(--color-text);
-  --contribution-violet: var(--color-text);
+  --contribution-mint: var(--accent-mint);
+  --contribution-amber: var(--accent-amber);
+  --contribution-violet: var(--accent-violet);
+  --contribution-color-angle: 135deg;
 }
 .contribution-text { color: var(--contribution-rest); }
 @supports (color: color-mix(in srgb, #000 75%, #fff 25%)) {
   .contribution-text,
   .contribution-host {
     --contribution-rest: color-mix(in srgb, var(--color-muted) 75%, var(--color-text) 25%);
-    --contribution-mint: color-mix(in srgb, var(--color-text) 55%, var(--accent-mint) 45%);
-    --contribution-amber: color-mix(in srgb, var(--color-text) 55%, var(--accent-amber) 45%);
-    --contribution-violet: color-mix(in srgb, var(--color-text) 65%, var(--accent-violet) 35%);
   }
 }
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
@@ -2159,7 +2157,7 @@ h1 .proj-inline-link svg {
         transparent 50%,
         var(--contribution-rest) 60%,
         var(--contribution-rest) 100%),
-      linear-gradient(180deg,
+      linear-gradient(var(--contribution-color-angle),
         var(--contribution-mint) 0%,
         var(--contribution-amber) 50%,
         var(--contribution-violet) 100%);
