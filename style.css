@@ -23,6 +23,7 @@
   --black-brand:     #0d0e10;
   --white-brand:     #ececf6;
   --yellow-rivian:   #ffac00;
+  --blue-linkedin:   #0a66c2;
   --accent-mint:     #50e3c2;
   --accent-amber:    #f5a623;
   --accent-violet:   #bd10e0;
@@ -229,9 +230,14 @@ header nav .nav-link:nth-child(2) {
   animation: rise-in 0.8s cubic-bezier(0, 0.3, 0.24, 1) both;
   animation-delay: 460ms;
 }
-header nav .nav-link:nth-child(3) {
+header nav .nav-link:nth-child(3),
+header nav .home-email-slot .nav-link {
   animation: rise-in 0.8s cubic-bezier(0, 0.3, 0.24, 1) both;
   animation-delay: 500ms;
+}
+header nav .linkedin-btn:nth-child(4) {
+  animation: rise-in 0.8s cubic-bezier(0, 0.3, 0.24, 1) both;
+  animation-delay: 540ms;
 }
 
 /* Dividers */
@@ -269,7 +275,7 @@ footer .copyright {
   animation: rise-in 0.8s cubic-bezier(0, 0.3, 0.24, 1) both;
   animation-delay: 780ms;
 }
-footer .email-btn {
+footer .email-btn:not(.rail-email) {
   animation: rise-in 0.8s cubic-bezier(0, 0.3, 0.24, 1) both;
   animation-delay: 820ms;
 }
@@ -382,7 +388,7 @@ body.sidebar-mode .close-btn {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   z-index: -1;
-  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1), border-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
 }
 
 .close-btn:hover {
@@ -391,7 +397,7 @@ body.sidebar-mode .close-btn {
 
 .close-btn:hover::before {
   background-color: var(--color-hover-bg);
-  border-color: var(--color-divider);
+  border-color: transparent;
 }
 
 /* A consistent keyboard focus cue for links and controls. Hover styles
@@ -637,7 +643,7 @@ nav {
   border-radius: 9999px;
   background-color: transparent;
   border: 1px solid transparent;
-  transition: background-color .2s cubic-bezier(0, .3, .24, 1), border-color .4s cubic-bezier(0, .3, .24, 1);
+  transition: background-color .2s cubic-bezier(0, .3, .24, 1);
   z-index: -1;
 }
 
@@ -722,12 +728,16 @@ body.header-motion-ready .sidebar footer .email-btn { animation: none; }
   color: var(--color-hover-text);
 }
 
-.about-btn.active::before { background-color: var(--color-hover-bg); }
+.about-btn.active::before {
+  background-color: var(--color-hover-bg);
+  border-color: transparent;
+}
 .about-btn.active { color: var(--color-hover-text); }
 
 
 .nav-link:hover::before {
   background-color: var(--color-hover-bg);
+  border-color: transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -738,7 +748,7 @@ body.header-motion-ready .sidebar footer .email-btn { animation: none; }
   ):active:not(:disabled)::before,
   :where(
     .proj-compare-toggle-btn, .proj-scenario-arrow, .proj-assistant-play,
-    .proj-contact-email, .proj-contact-links > a
+    .proj-contact-links > a
   ):active:not(:disabled),
   .proj-assistant-connected .proj-scenario-card:active .proj-assistant-play,
   .scroll-meter:active > .scroll-meter-group > :is(.scroll-meter-text, .scroll-meter-arrow) {
@@ -779,7 +789,7 @@ body.header-motion-ready .sidebar footer .email-btn { animation: none; }
   border: 1px solid var(--color-divider);
   background: none;
   z-index: -1;
-  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1), border-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
 }
 
 .theme-toggle:hover {
@@ -788,7 +798,7 @@ body.header-motion-ready .sidebar footer .email-btn { animation: none; }
 
 .theme-toggle:hover::before {
   background-color: var(--color-hover-bg);
-  border-color: var(--color-divider);
+  border-color: transparent;
 }
 
 /* Stacked crossfade, same mechanic as .proj-scenario-mute-icons: both
@@ -1034,7 +1044,7 @@ body.sidebar-mode .sidebar footer .email-btn {
 .email-icons .icon-copy { opacity: 1; }
 body.sidebar-mode .sidebar .email-btn .email-label-wrap { opacity: 0; transition-delay: 0s; }
 body.sidebar-mode .sidebar .email-btn .email-icons { right: var(--email-icon-centered-inset); }
-body.sidebar-mode .sidebar .email-btn .icon-copy { opacity: 0; }
+body.sidebar-mode .sidebar .email-icons .icon-copy { opacity: 0; }
 body.sidebar-mode .sidebar .email-btn .icon-email { opacity: 1; }
 body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) { width: auto; padding-inline: var(--home-control-left) var(--home-control-right); }
 body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-icons { right: var(--button-padding-inline); }
@@ -1044,6 +1054,103 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
 .sidebar .email-btn.copied:not(.reverting) .email-icons .icon-thumb { opacity: 1; }
 .icon-thumb-check { stroke: currentColor; transition: stroke .2s ease; }
 
+.linkedin-btn,
+.sidebar .linkedin-btn {
+  width: var(--button-size);
+  padding-inline: 0;
+  justify-content: center;
+  isolation: isolate;
+}
+.linkedin-btn::before { border-color: var(--color-divider); }
+.linkedin-btn:is(:hover, :focus-visible) { color: var(--white-brand); }
+.linkedin-btn:is(:hover, :focus-visible)::before {
+  background-color: var(--blue-linkedin);
+  border-color: transparent;
+}
+.linkedin-btn svg,
+.portfolio-email svg { position: static; }
+
+.home-email-slot {
+  max-inline-size: 8em;
+  overflow: clip;
+  overflow-clip-margin: 5px;
+  transition: max-inline-size .4s cubic-bezier(0, .3, .24, 1),
+              margin-inline-start .4s cubic-bezier(0, .3, .24, 1);
+}
+body.sidebar-mode .sidebar .home-email-slot {
+  max-inline-size: 0;
+  margin-inline-start: calc(-1 * var(--button-group-gap));
+}
+.portfolio-email {
+  display: inline-grid;
+  place-items: center;
+  width: max-content;
+  isolation: isolate;
+  white-space: nowrap;
+}
+.portfolio-email::before { border-color: var(--color-divider); }
+.sidebar .portfolio-email {
+  margin: 0;
+  --home-control-right: var(--button-padding-inline);
+}
+.sidebar .header-email {
+  transition: opacity .12s ease .18s, color .2s ease;
+}
+body.sidebar-mode .sidebar .header-email {
+  width: max-content;
+  visibility: hidden;
+  opacity: 0;
+}
+.sidebar footer .rail-email {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  translate: 0 -50%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .16s ease, color .2s ease;
+}
+body.sidebar-mode .sidebar footer .rail-email {
+  width: max-content;
+  padding-inline: var(--button-padding-inline);
+  opacity: 1;
+  visibility: visible;
+}
+.portfolio-email :is(.email-ready, .email-confirmation) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--button-icon-gap);
+  grid-area: 1 / 1;
+  opacity: 1;
+  transition: opacity .12s ease;
+}
+.portfolio-email .email-confirmation,
+.portfolio-email.copied .email-ready {
+  opacity: 0;
+  visibility: hidden;
+}
+.portfolio-email.copied::before {
+  background-color: var(--accent-mint);
+  border-color: transparent;
+}
+.portfolio-email.copied .email-confirmation {
+  opacity: 1;
+  visibility: inherit;
+  color: var(--black-brand);
+}
+.email-copy-icon {
+  display: grid;
+  place-items: center;
+  width: var(--email-icon-size);
+  height: var(--email-icon-size);
+  flex: 0 0 auto;
+}
+.portfolio-email .icon-thumb { display: none; }
+
+@media (max-width: 380px) {
+  .portfolio-email.header-email .email-action-text { display: none; }
+  .portfolio-email.header-email .icon-thumb { display: block; }
+}
 
 @keyframes btn-press {
   0% { transform: scale(1); }
@@ -1567,12 +1674,12 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
   border: 1px solid var(--color-divider);
   background: none;
   z-index: -1;
-  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1), border-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
 }
 
 .proj-about-camera-trigger:hover::before {
   background-color: var(--color-hover-bg);
-  border-color: var(--color-divider);
+  border-color: transparent;
 }
 
 @keyframes proj-camera-wiggle {
@@ -2698,12 +2805,12 @@ h1 .proj-inline-link svg {
   background: none;
   color: var(--color-text);
   cursor: pointer;
-  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1), border-color 0.2s cubic-bezier(0, 0.3, 0.24, 1), color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1), color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
 }
 
 .proj-scenario-arrow:hover {
   background-color: var(--color-hover-bg);
-  border-color: var(--color-divider);
+  border-color: transparent;
   color: var(--color-hover-text);
 }
 
@@ -2856,6 +2963,7 @@ h1 .proj-inline-link svg {
   .proj-assistant-connected .proj-scenario-card:hover .proj-assistant-play {
     background: var(--white-brand);
     color: var(--black-brand);
+    border-color: transparent;
   }
 }
 
@@ -2884,6 +2992,7 @@ h1 .proj-inline-link svg {
 .proj-assistant-play:hover {
   background: var(--color-hover-bg);
   color: var(--color-hover-text);
+  border-color: transparent;
 }
 
 .proj-assistant-connected .proj-scenario-caption {
@@ -2920,8 +3029,7 @@ h1 .proj-inline-link svg {
 
 .proj-contact > p { margin: 0; }
 .proj-contact-links { display: flex; flex-shrink: 0; gap: var(--button-group-gap); }
-.proj-contact-links > a,
-.proj-contact-email {
+.proj-contact-links > a:not(.linkedin-btn) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2932,57 +3040,20 @@ h1 .proj-inline-link svg {
   color: var(--color-muted);
   transition: background-color 0.2s, color 0.2s;
 }
-.proj-contact-links > a:hover,
-.proj-contact-email:hover { background: var(--color-hover-bg); color: var(--color-hover-text); }
-
-/* Keep the footer copy and LinkedIn fixed as the email pill grows rightward. */
-.proj-contact-email-slot {
-  position: relative;
-  width: var(--button-size);
-  height: var(--button-size);
+.proj-contact-links > a:not(.linkedin-btn):hover {
+  background: var(--color-hover-bg);
+  color: var(--color-hover-text);
+  border-color: transparent;
 }
-.proj-contact-email {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  width: max-content;
-  padding: 0 calc((var(--button-size) - var(--email-icon-size)) / 2);
-  border: 0;
-  box-shadow: inset 0 0 0 1px var(--color-divider);
-  background: none;
-  font: inherit;
-  line-height: var(--button-line-height);
-  letter-spacing: var(--tracking-ui);
-  cursor: pointer;
-  transition: padding var(--email-copy-duration) cubic-bezier(0, .3, .24, 1),
-              background-color .2s, color .2s;
-}
-.proj-contact-email.copied { padding-inline: var(--button-padding-inline); }
-.proj-contact-email-label {
-  max-inline-size: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 0;
-  transition: max-inline-size var(--email-copy-duration) cubic-bezier(0, .3, .24, 1),
-              margin-inline-end var(--email-copy-duration) ease,
-              opacity .12s ease;
-}
-.proj-contact-email.copied .proj-contact-email-label {
-  max-inline-size: 8ch;
-  margin-inline-end: var(--button-icon-gap);
-  opacity: 1;
-  transition-delay: 0s, 0s, 50ms;
-}
-.proj-contact-email .icon-thumb,
-.proj-contact-email.copied .icon-email { display: none; }
-.proj-contact-email.copied .icon-thumb { display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   .proj-contact-email,
-  .proj-contact-email-label { transition: none; }
+  .proj-contact-email *,
+  .proj-contact-email::before { transition: none; }
 }
 
-.proj-contact-status {
+.proj-contact-status,
+.portfolio-email-status {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -3053,7 +3124,7 @@ h1 .proj-inline-link svg {
   border: 1px solid var(--color-divider);
   background: none;
   z-index: -1;
-  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1), border-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
 }
 
 .proj-scenario-ctrl:hover {
@@ -3066,7 +3137,7 @@ h1 .proj-inline-link svg {
 
 .proj-scenario-ctrl:hover::before {
   background-color: var(--color-hover-bg);
-  border-color: var(--color-divider);
+  border-color: transparent;
 }
 
 .proj-scenario-mute-icons {
@@ -3168,7 +3239,7 @@ h1 .proj-inline-link svg {
      as a button outline at rest. */
   border: 1px solid var(--color-divider);
   background-color: transparent;
-  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1), border-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
   z-index: -1;
 }
 
@@ -3178,7 +3249,7 @@ h1 .proj-inline-link svg {
 
 .proj-ai-day-cta:hover::before {
   background-color: var(--color-hover-bg);
-  border-color: var(--color-divider);
+  border-color: transparent;
 }
 
 .proj-ai-day-cta svg {
@@ -4142,7 +4213,7 @@ h1 .proj-inline-link svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar, .sidebar .nav-link, .sidebar .nav-link *, .sidebar .nav-link::before { transition: none !important; }
+  .sidebar, .home-email-slot, .sidebar .nav-link, .sidebar .nav-link *, .sidebar .nav-link::before { transition: none !important; }
 }
 
 /* Header only. Add header-motion-ready before the first route transition.
