@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="Jeffrey Park, Designer at Rivian. Design across the vehicle, mobile app, charging network, and AI assistant.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-  <link rel="stylesheet" href="style.css?v=558">
+  <link rel="stylesheet" href="style.css?v=565">
   <script>
     // Applied here (before body renders) rather than in the main script
     // block so a saved light-mode preference doesn't flash dark first.
@@ -2021,11 +2021,31 @@
       });
     }
 
-    // ── Eyebrow scroll behaviour ──────────────────────────────
+    // Use a short scroll distance to ignore minor trackpad reversals.
+    const CLOSE_SCROLL_THRESHOLD = 16;
+    let closeScrollOrigin = 0;
+    function resetCloseButtonScroll(top = 0) {
+      closeScrollOrigin = top;
+      closeBtn.classList.remove('is-scroll-hidden');
+    }
+
+    function updateCloseButtonScroll(top) {
+      if (top <= CLOSE_SCROLL_THRESHOLD) {
+        resetCloseButtonScroll(top);
+        return;
+      }
+      const hidden = closeBtn.classList.contains('is-scroll-hidden');
+      closeScrollOrigin = hidden ? Math.max(closeScrollOrigin, top) : Math.min(closeScrollOrigin, top);
+      if (Math.abs(top - closeScrollOrigin) >= CLOSE_SCROLL_THRESHOLD) {
+        closeBtn.classList.toggle('is-scroll-hidden', !hidden);
+        closeScrollOrigin = top;
+      }
+    }
+
+    // ── Project scroll behaviour ──────────────────────────────
     let lastScrollY = 0;
     projectScroll.addEventListener('scroll', function () {
       const st = this.scrollTop;
-      const atTop    = st <= 0;
       const atBottom = st + this.clientHeight >= this.scrollHeight - 2;
 
       if (st > lastScrollY && st > 40) {
@@ -2034,6 +2054,7 @@
         eyebrow.classList.remove('is-scrolled');
       }
       lastScrollY = Math.max(0, st);
+      updateCloseButtonScroll(lastScrollY);
 
       if (!atBottom) resetScrollMeter();
     }, { passive: true });
@@ -2301,12 +2322,6 @@
       }
     }, { passive: false });
 
-    // A finished CSS animation left attached via fill-mode: forwards still
-    // counts as "active" for Chrome's compositing-layer promotion, which
-    // isolates the button into its own layer and silently breaks its
-    // ::before's backdrop-filter (tint shows, but nothing behind it blurs).
-    // Dropping the class once the animation ends returns the button to a
-    // plain static element so the glass blur actually renders.
     closeBtn.addEventListener('animationend', (e) => {
       if (e.animationName === 'close-btn-in') closeBtn.classList.remove('is-entering');
       if (e.animationName === 'close-btn-out-opacity') closeBtn.classList.remove('is-exiting');
@@ -2338,6 +2353,7 @@
       }
       projectScroll.scrollTo({ top: 0, behavior: 'instant' }); // bypass scroll-behavior: smooth
       lastScrollY = 0;
+      resetCloseButtonScroll();
       resetScrollMeter();
       updateScrollMeterVisibility();
     }
@@ -2359,6 +2375,7 @@
       document.querySelectorAll('.proj-content').forEach(c => { c.hidden = true; });
       projectScroll.scrollTo({ top: 0, behavior: 'instant' }); // bypass scroll-behavior: smooth
       lastScrollY = 0;
+      resetCloseButtonScroll();
       resetScrollMeter();
     }
 

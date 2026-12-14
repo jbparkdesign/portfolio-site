@@ -303,34 +303,51 @@ body.sidebar-mode .project-panel {
 
 /* ─── Close button ───────────────────────────────────────── */
 .close-btn {
+  --close-top: 20px;
+  --close-scroll-duration: 0.22s;
   display: flex;
   position: absolute;
-  top: 20px;
+  top: var(--close-top);
   right: 24px;
   width: var(--button-size);
   height: var(--button-size);
   border-radius: 9999px;
   border: none;
   background: none;
-  color: var(--white-brand);
+  color: var(--color-text);
   cursor: pointer;
   align-items: center;
   justify-content: center;
   opacity: 0;
   pointer-events: none;
   z-index: 10;
-  transition: color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  transition: color 0.2s cubic-bezier(0, 0.3, 0.24, 1),
+              top var(--close-scroll-duration) cubic-bezier(0, 0.3, 0.24, 1);
 }
 
-/* Resting visible state once the panel is open — the is-entering/is-exiting
-   animation classes only own the transient fade in/out; JS drops them once
-   each animation ends (see the animationend listener) so the button isn't
-   left with a permanently-attached CSS animation, which breaks its
-   ::before's backdrop-filter (Chrome isolates animated elements into their
-   own compositing layer, walling the blur off from the page behind it). */
 body.sidebar-mode .close-btn {
   opacity: 1;
   pointer-events: auto;
+}
+
+body.sidebar-mode .close-btn.is-scroll-hidden:not(:focus-visible) {
+  top: calc(var(--close-top) - 16px);
+  pointer-events: none;
+}
+
+/* Fade the painted layers so the backdrop can still be sampled in motion. */
+body.sidebar-mode .close-btn.is-scroll-hidden:not(:focus-visible)::before,
+body.sidebar-mode .close-btn.is-scroll-hidden:not(:focus-visible) svg {
+  opacity: 0;
+}
+
+.close-btn svg {
+  transition: opacity var(--close-scroll-duration) cubic-bezier(0, 0.3, 0.24, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close-btn { --close-scroll-duration: 0s; }
+  body.sidebar-mode .close-btn.is-scroll-hidden:not(:focus-visible) { top: var(--close-top); }
 }
 
 .close-btn.is-entering {
@@ -344,11 +361,6 @@ body.sidebar-mode .close-btn {
   pointer-events: none;
 }
 
-/* The rotate lives on the icon, not the button — a `transform` on
-   .close-btn itself (even the identity matrix a completed forwards-fill
-   animation leaves behind) creates a new compositing boundary that would
-   wall off ::before's backdrop-filter from the page behind it, leaving
-   the glass tinted but unblurred. */
 .close-btn.is-entering svg {
   animation: close-btn-icon-in 0.4s cubic-bezier(0, 0.3, 0.24, 1) 0.2s both;
 }
@@ -383,11 +395,11 @@ body.sidebar-mode .close-btn {
   inset: 0;
   border-radius: 9999px;
   border: 1px solid var(--color-divider);
-  background: color-mix(in srgb, var(--black-brand) 80%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background-color: transparent;
   z-index: -1;
-  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
+  transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1),
+              border-color 0.2s cubic-bezier(0, 0.3, 0.24, 1),
+              opacity var(--close-scroll-duration) cubic-bezier(0, 0.3, 0.24, 1);
 }
 
 .close-btn:hover {
@@ -396,7 +408,33 @@ body.sidebar-mode .close-btn {
 
 .close-btn:hover::before {
   background-color: var(--color-hover-bg);
-  border-color: transparent;
+  border-color: var(--color-hover-bg);
+}
+
+/* Show the contrast-adjusted backdrop only through the circle and the ×.
+   Use the regular strokes during route transitions or in forced colors. */
+@supports ((backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1))) and
+          ((mask-image: none) or (-webkit-mask-image: none)) {
+  @media (forced-colors: none) {
+    body.sidebar-mode .close-btn:not(:hover, .is-entering, .is-exiting)::before {
+      /* The brighter adaptive ink needs less alpha to match the divider. */
+      --close-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='white'%3E%3Ccircle cx='22' cy='22' r='21.5' stroke-opacity='.125'/%3E%3Cpath d='M17 17L27 27M27 17L17 27' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      --close-contrast: blur(2px) grayscale(1) brightness(1.08) contrast(40) invert(1) contrast(0.9);
+      /* Sample beyond the ring while keeping the mask at button size. */
+      inset: -6px;
+      border: 0;
+      border-radius: 0;
+      pointer-events: none;
+      -webkit-mask: var(--close-mask) center / var(--button-size) var(--button-size) no-repeat;
+      mask: var(--close-mask) center / var(--button-size) var(--button-size) no-repeat;
+      -webkit-backdrop-filter: var(--close-contrast);
+      backdrop-filter: var(--close-contrast);
+    }
+
+    body.sidebar-mode .close-btn:not(:hover, .is-entering, .is-exiting) svg {
+      visibility: hidden;
+    }
+  }
 }
 
 /* A consistent keyboard focus cue for links and controls. Hover styles
@@ -3191,10 +3229,6 @@ h1 .proj-inline-link svg {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  /* Same ring as .close-btn/.theme-toggle — this one sits on the flat
-     page background rather than over media, so a plain divider-color
-     stroke (not close-btn's frosted-glass treatment) is enough to read
-     as a button outline at rest. */
   border: 1px solid var(--color-divider);
   background-color: transparent;
   transition: background-color 0.2s cubic-bezier(0, 0.3, 0.24, 1);
@@ -3753,7 +3787,7 @@ h1 .proj-inline-link svg {
   .proj-section-header--feature .proj-section-right { grid-column: 5 / span 8; }
   .scroll-meter { padding-bottom: 56px; }
   .scroll-meter-divider { margin-bottom: 56px; }
-  .close-btn { top: 16px; right: 16px; }
+  .close-btn { --close-top: 16px; right: 16px; }
   .proj-about-photos-col { height: min(56svh, 560px); align-self: center; }
   .proj-about-fact { grid-template-columns: max-content minmax(12px, 1fr) minmax(0, 62%); }
 }
