@@ -1,8 +1,5 @@
 /* ─── Fonts ─────────────────────────────────────────────── */
-/* 55 Roman carries the whole site's hierarchy via size/tracking/color —
-   the one exception is the "effrey"/"ark" logo reveal, which stays 75
-   Bold to match the weight of the "J"/"P" initial glyphs (drawn shapes,
-   not affected by font-weight) they expand out from. */
+/* 55 Roman is the primary face. Older previews also use 75 Bold. */
 @font-face {
   font-family: "Neue Haas Grotesk Text Pro";
   src: url("fonts/NHaasGroteskTXPro-55Rg.otf") format("opentype");
@@ -79,6 +76,16 @@
   --grid-margin:  40px;
   --grid-gutter:  24px;
   --metadata-row-gap: 8px;
+
+  --button-size: 44px;
+  --button-line-height: 20px;
+  --button-padding-block: 12px;
+  --button-padding-inline: 16px;
+  --button-icon-gap: 4px;
+  --button-group-gap: 8px;
+  --button-segment-inset: 4px;
+  --email-icon-size: 16px;
+  --email-copy-duration: .22s;
 
   /* Vertical spacing scale for project pages. */
   --space-1: 40px;
@@ -295,8 +302,8 @@ body.sidebar-mode .project-panel {
   position: absolute;
   top: 20px;
   right: 24px;
-  width: 40px;
-  height: 40px;
+  width: var(--button-size);
+  height: var(--button-size);
   border-radius: 9999px;
   border: none;
   background: none;
@@ -398,7 +405,7 @@ body.sidebar-mode .close-btn {
 header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 40px auto;
+  grid-template-rows: var(--button-size) auto;
   align-items: center;
   padding: 0 16px 0 24px;
   row-gap: 0;
@@ -457,17 +464,13 @@ body.sidebar-mode .home-role { display: none; }
 body.sidebar-mode .home-intro { display: none; }
 
 body.sidebar-mode header {
-  grid-template-rows: 40px;
-}
-
-body.sidebar-mode header nav {
-  gap: 8px;
+  grid-template-rows: var(--button-size);
 }
 
 @media (max-width: 768px) {
   header {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 40px auto;
+    grid-template-rows: var(--button-size) auto;
     row-gap: 0;
     padding: 0 16px;
   }
@@ -524,11 +527,36 @@ body.sidebar-mode header nav {
   margin-bottom: -0.2em;
 }
 
-/* Stays bold against the rest of the (now all-Roman) site so it matches
-   the weight of the drawn "J"/"P" initial glyphs it reveals out from. */
+/* The older preview pages still use the original bold initials. */
 .firstname-text,
 .lastname-text {
   font-weight: 700;
+}
+
+/* Medium treatment approved in the header preview. Both initials use the
+   font's 744-unit cap height on its 1000-unit em. The custom J hook extends
+   0.07048em below the baseline at that same scale. */
+.logo--medium :is(.firstname-text, .lastname-text) {
+  font-weight: 400;
+  -webkit-text-stroke: 0.42px currentColor;
+}
+
+.logo--medium :is(.j-group, .p-group) {
+  align-items: baseline;
+}
+
+.logo--medium .initial {
+  width: auto;
+  margin-top: 0;
+}
+
+.logo--medium .initial--p {
+  height: 0.744em;
+}
+
+.logo--medium .initial--j {
+  height: 0.81448em;
+  transform: translateY(0.07048em);
 }
 
 .name-space {
@@ -578,17 +606,18 @@ body.sidebar-mode .name-space { width: 0; animation: none; }
 /* ─── Nav links ──────────────────────────────────────────── */
 nav {
   display: flex;
-  gap: 8px;
+  gap: var(--button-group-gap);
 }
 
 .nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 40px;
-  padding: 0 16px;
+  gap: var(--button-icon-gap);
+  min-height: var(--button-size);
+  padding: var(--button-padding-block) var(--button-padding-inline);
   font-family: var(--font);
   font-size: var(--size-copy);
+  line-height: var(--button-line-height);
   font-weight: 400;
   letter-spacing: var(--tracking-ui);
   color: var(--color-muted);
@@ -622,16 +651,19 @@ nav {
 .nav-icon-linkedin { color: currentColor; }
 /* Controls keep one layout while the rail and their measured widths morph. */
 .sidebar .nav-link {
-  --home-control-left: 16px;
-  --home-control-right: 16px;
+  --home-control-left: var(--button-padding-inline);
+  --home-control-right: var(--button-padding-inline);
+  --control-motion-duration: .4s;
   flex: 0 0 auto;
   isolation: isolate;
   overflow: hidden;
   white-space: nowrap;
   padding-inline: var(--home-control-left) var(--home-control-right);
-  transition: width .4s cubic-bezier(0, .3, .24, 1),
-              padding .4s cubic-bezier(0, .3, .24, 1), color .2s ease;
+  transition: width var(--control-motion-duration) cubic-bezier(0, .3, .24, 1),
+              padding var(--control-motion-duration) cubic-bezier(0, .3, .24, 1),
+              color .2s ease;
 }
+.sidebar .nav-link::before { border-color: var(--color-divider); }
 .sidebar header .nav-link .nav-label,
 .sidebar header .nav-link .nav-external {
   display: inline-block;
@@ -642,13 +674,12 @@ nav {
   display: block;
   position: absolute;
   top: 50%;
-  right: 11px;
+  right: calc((var(--button-size) - 18px) / 2);
   transform: translateY(-50%);
   opacity: 0;
   transition: opacity .1s ease;
 }
-body.sidebar-mode .sidebar .nav-link { width: 40px; padding-inline: 0; }
-body.sidebar-mode .sidebar .nav-link::before { border-color: var(--color-divider); }
+body.sidebar-mode .sidebar .nav-link { width: var(--button-size); padding-inline: 0; }
 body.sidebar-mode .sidebar header .nav-link:not(.about-btn) .nav-label,
 body.sidebar-mode .sidebar header .nav-external {
   opacity: 0;
@@ -659,7 +690,7 @@ body.sidebar-mode .sidebar header .nav-link .nav-icon-linkedin {
   opacity: 1;
   transition: opacity .16s ease .16s;
 }
-body.sidebar-mode .sidebar .about-btn { width: auto; padding-inline: 12px; }
+body.sidebar-mode .sidebar .about-btn { width: auto; padding-inline: var(--button-padding-inline); }
 
 /* Intrinsic targets are measured synchronously, then current widths are
    restored before paint. Disabling transitions here also supports reversals. */
@@ -669,11 +700,11 @@ body.sidebar-mode .sidebar .about-btn { width: auto; padding-inline: 12px; }
   width: max-content !important;
   padding-inline: var(--home-control-left) var(--home-control-right) !important;
 }
-.sidebar .nav-link.is-measuring-rail { width: 40px !important; padding-inline: 0 !important; }
-.sidebar .about-btn.is-measuring-rail { width: max-content !important; padding-inline: 12px !important; }
+.sidebar .nav-link.is-measuring-rail { width: var(--button-size) !important; padding-inline: 0 !important; }
+.sidebar .about-btn.is-measuring-rail { width: max-content !important; padding-inline: var(--button-padding-inline) !important; }
 .sidebar .email-btn.copied:not(.reverting).is-measuring-rail {
   width: max-content !important;
-  padding-inline: 16px 36px !important;
+  padding-inline: var(--home-control-left) var(--home-control-right) !important;
 }
 body.header-motion-ready .sidebar header nav .nav-link,
 body.header-motion-ready .sidebar footer .email-btn { animation: none; }
@@ -699,11 +730,20 @@ body.header-motion-ready .sidebar footer .email-btn { animation: none; }
   background-color: var(--color-hover-bg);
 }
 
-.nav-link:active::before,
-.close-btn:active::before,
-.theme-toggle:active::before,
-.proj-ai-day-cta:active::before {
-  animation: btn-press 0.15s cubic-bezier(0, 0.3, 0.24, 1);
+@media (prefers-reduced-motion: no-preference) {
+  /* Press the painted surface where the control has its own background layer. */
+  :where(
+    .nav-link, .close-btn, .theme-toggle, .proj-ai-day-cta,
+    .proj-about-camera-trigger, .proj-scenario-ctrl
+  ):active:not(:disabled)::before,
+  :where(
+    .proj-compare-toggle-btn, .proj-scenario-arrow, .proj-assistant-play,
+    .proj-contact-email, .proj-contact-links > a
+  ):active:not(:disabled),
+  .proj-assistant-connected .proj-scenario-card:active .proj-assistant-play,
+  .scroll-meter:active > .scroll-meter-group > :is(.scroll-meter-text, .scroll-meter-arrow) {
+    animation: btn-press 0.15s cubic-bezier(0, 0.3, 0.24, 1);
+  }
 }
 
 /* ─── Theme toggle ───────────────────────────────────────── */
@@ -720,8 +760,8 @@ body.header-motion-ready .sidebar footer .email-btn { animation: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--button-size);
+  height: var(--button-size);
   border-radius: 9999px;
   border: none;
   background: none;
@@ -918,7 +958,7 @@ footer:not(.proj-footer):not(.proj-contact) {
   align-items: center;
   position: relative;
   padding: 0 16px 0 24px;
-  height: 40px;
+  height: var(--button-size);
 }
 
 .copyright-glyph {
@@ -941,12 +981,14 @@ footer:not(.proj-footer):not(.proj-contact) {
 
 /* Labels remain in the same flow; all three icons share one fixed box. */
 .sidebar .email-btn {
-  --home-control-right: 36px;
+  --email-icon-centered-inset: calc((var(--button-size) - var(--email-icon-size)) / 2);
+  --home-control-right: 0px;
   justify-content: flex-start;
   margin-left: auto;
   background-color: var(--color-bg);
   z-index: 1;
 }
+.sidebar .email-btn.copied { --control-motion-duration: var(--email-copy-duration); }
 /* The rail confirmation can overlap the copyright instead of forcing the
    flex items apart. Its right edge stays fixed while its measured width grows. */
 body.sidebar-mode .sidebar footer .email-btn {
@@ -958,24 +1000,27 @@ body.sidebar-mode .sidebar footer .email-btn {
 .email-label-wrap {
   display: inline-flex;
   align-items: center;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  /* Reserve the icon space at every width, including during the morph. */
+  margin-inline-end: calc(var(--button-padding-inline) + var(--email-icon-size) + var(--button-icon-gap));
   overflow: hidden;
-  margin-right: 4px;
   opacity: 1;
   transition: opacity .16s ease .18s;
 }
-.email-label { white-space: nowrap; display: inline-block; }
+.email-label { flex-shrink: 0; white-space: nowrap; display: inline-block; }
+.sidebar .email-btn.copied .email-label-wrap { transition: opacity .12s ease; }
 .email-btn .email-icons {
   display: grid;
   position: absolute;
-  right: 16px;
+  right: var(--button-padding-inline);
   top: 50%;
   translate: 0 -50%;
-  width: 16px;
-  height: 16px;
-  grid-template: 16px / 16px;
+  width: var(--email-icon-size);
+  height: var(--email-icon-size);
+  grid-template: 1fr / 1fr;
   place-items: center;
-  transition: right .4s cubic-bezier(0, .3, .24, 1);
+  transition: right var(--control-motion-duration) cubic-bezier(0, .3, .24, 1);
 }
 .email-icons .icon-email,
 .email-icons .icon-copy,
@@ -988,11 +1033,12 @@ body.sidebar-mode .sidebar footer .email-btn {
 }
 .email-icons .icon-copy { opacity: 1; }
 body.sidebar-mode .sidebar .email-btn .email-label-wrap { opacity: 0; transition-delay: 0s; }
-body.sidebar-mode .sidebar .email-btn .email-icons { right: 12px; }
+body.sidebar-mode .sidebar .email-btn .email-icons { right: var(--email-icon-centered-inset); }
 body.sidebar-mode .sidebar .email-btn .icon-copy { opacity: 0; }
 body.sidebar-mode .sidebar .email-btn .icon-email { opacity: 1; }
-body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) { width: auto; padding-inline: 16px 36px; }
-body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap { opacity: 1; transition-delay: 0s; }
+body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) { width: auto; padding-inline: var(--home-control-left) var(--home-control-right); }
+body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-icons { right: var(--button-padding-inline); }
+body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap { opacity: 1; transition-delay: 50ms; }
 .sidebar .email-btn.copied:not(.reverting) .email-icons .icon-copy,
 .sidebar .email-btn.copied:not(.reverting) .email-icons .icon-email { opacity: 0; }
 .sidebar .email-btn.copied:not(.reverting) .email-icons .icon-thumb { opacity: 1; }
@@ -1036,7 +1082,7 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
   position: absolute;
   top: 20px;
   left: 24px;
-  height: 40px;
+  height: var(--button-size);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1299,6 +1345,7 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
   user-select: none;
+  translate: var(--about-photo-default-x, 0px) var(--about-photo-default-y, 0px);
 }
 
 .proj-about-photo--1 {
@@ -1357,6 +1404,10 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
 /* Match the bottom of the rail's list: 20px outer padding, 40px footer,
    and 40px gap. The hero already reserves 40px at its bottom. */
 @media (min-width: 1025px) {
+  .proj-about-photo--1 {
+    --about-photo-default-x: 30px;
+    --about-photo-default-y: -24px;
+  }
   .proj-about-content-col {
     align-self: end;
     margin-bottom: calc(var(--space-1) + 20px);
@@ -1387,6 +1438,11 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
 
 .proj-about-content-col .proj-subtext {
   margin-bottom: 80px;
+}
+
+.proj-about-approach {
+  max-width: 480px;
+  margin: 0 0 40px;
 }
 
 .proj-about-divider { display: none; }
@@ -1438,16 +1494,11 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
   .proj-about-fact .proj-about-outside { align-items: flex-start; }
 }
 
-.proj-about-fact-label {
-  font-size: var(--size-copy);
-  line-height: 1.5;
-  color: var(--color-muted);
-}
-
+.proj-about-fact-label,
 .proj-about-fact-value {
   font-size: var(--size-copy);
   line-height: 1.5;
-  color: var(--color-text);
+  color: var(--color-muted);
 }
 
 .proj-about-current,
@@ -1494,9 +1545,9 @@ body.sidebar-mode .sidebar .email-btn.copied:not(.reverting) .email-label-wrap {
   justify-content: center;
   position: relative;
   isolation: isolate;
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
+  width: var(--button-size);
+  min-width: var(--button-size);
+  height: var(--button-size);
   flex-shrink: 0;
   border-radius: 9999px;
   cursor: pointer;
@@ -2142,22 +2193,16 @@ h1 .proj-inline-link svg {
   color: var(--color-text);
 }
 
-/* Contributions get one entrance sweep, then retain a quiet static emphasis. */
+/* Contributions return to the body color after the entrance sweep. */
 .contribution-text,
 .contribution-host {
-  --contribution-rest: var(--color-text);
+  --contribution-rest: var(--color-muted);
   --contribution-mint: var(--accent-mint);
   --contribution-amber: var(--accent-amber);
   --contribution-violet: var(--accent-violet);
   --contribution-color-angle: 135deg;
 }
 .contribution-text { color: var(--contribution-rest); }
-@supports (color: color-mix(in srgb, #000 75%, #fff 25%)) {
-  .contribution-text,
-  .contribution-host {
-    --contribution-rest: color-mix(in srgb, var(--color-muted) 75%, var(--color-text) 25%);
-  }
-}
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   /* A single block-level paint plane keeps wrapped lines in sync. Ordinary
      context text stays opaque; only contribution glyphs reveal this layer. */
@@ -2637,7 +2682,7 @@ h1 .proj-inline-link svg {
 .proj-scenario-arrows {
   display: flex;
   flex-shrink: 0;
-  gap: 16px;
+  gap: var(--button-group-gap);
 }
 
 /* Same ring-then-white-fill treatment as .close-btn and .proj-scenario-mute,
@@ -2646,8 +2691,8 @@ h1 .proj-inline-link svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--button-size);
+  height: var(--button-size);
   border-radius: 9999px;
   border: 1px solid var(--color-divider);
   background: none;
@@ -2807,9 +2852,11 @@ h1 .proj-inline-link svg {
   color: inherit;
   border-color: var(--color-divider);
 }
-.proj-assistant-caption-row .proj-assistant-play:hover {
-  background: var(--white-brand);
-  color: var(--black-brand);
+@media (any-hover: hover) {
+  .proj-assistant-connected .proj-scenario-card:hover .proj-assistant-play {
+    background: var(--white-brand);
+    color: var(--black-brand);
+  }
 }
 
 .proj-assistant-play {
@@ -2819,8 +2866,8 @@ h1 .proj-inline-link svg {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  width: 40px;
-  height: 40px;
+  width: var(--button-size);
+  height: var(--button-size);
   flex-shrink: 0;
   border: 1px solid var(--color-divider);
   border-radius: 9999px;
@@ -2847,11 +2894,6 @@ h1 .proj-inline-link svg {
   margin-left: 0;
 }
 
-.proj-assistant-connected .proj-scenario-ctrl {
-  width: 40px;
-  height: 40px;
-}
-
 .proj-assistant-calendar {
   grid-column: 1 / span 8;
   min-width: 0;
@@ -2873,25 +2915,80 @@ h1 .proj-inline-link svg {
   border-top: 1px solid var(--color-divider);
   font-size: var(--size-copy);
   line-height: 1.5;
-  color: var(--color-text);
+  color: var(--color-muted);
 }
 
-.proj-contact > p { margin: 0; color: var(--color-muted); }
-.proj-contact > p a { color: var(--color-text); }
-.proj-contact > p a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.proj-contact-links { display: flex; flex-shrink: 0; gap: 8px; }
-.proj-contact-links a {
+.proj-contact > p { margin: 0; }
+.proj-contact-links { display: flex; flex-shrink: 0; gap: var(--button-group-gap); }
+.proj-contact-links > a,
+.proj-contact-email {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--button-size);
+  height: var(--button-size);
   border: 1px solid var(--color-divider);
-  border-radius: 50%;
+  border-radius: 9999px;
   color: var(--color-muted);
   transition: background-color 0.2s, color 0.2s;
 }
-.proj-contact-links a:hover { background: var(--color-hover-bg); color: var(--color-hover-text); }
+.proj-contact-links > a:hover,
+.proj-contact-email:hover { background: var(--color-hover-bg); color: var(--color-hover-text); }
+
+/* Keep the footer copy and LinkedIn fixed as the email pill grows rightward. */
+.proj-contact-email-slot {
+  position: relative;
+  width: var(--button-size);
+  height: var(--button-size);
+}
+.proj-contact-email {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: max-content;
+  padding: 0 calc((var(--button-size) - var(--email-icon-size)) / 2);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-divider);
+  background: none;
+  font: inherit;
+  line-height: var(--button-line-height);
+  letter-spacing: var(--tracking-ui);
+  cursor: pointer;
+  transition: padding var(--email-copy-duration) cubic-bezier(0, .3, .24, 1),
+              background-color .2s, color .2s;
+}
+.proj-contact-email.copied { padding-inline: var(--button-padding-inline); }
+.proj-contact-email-label {
+  max-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-inline-size var(--email-copy-duration) cubic-bezier(0, .3, .24, 1),
+              margin-inline-end var(--email-copy-duration) ease,
+              opacity .12s ease;
+}
+.proj-contact-email.copied .proj-contact-email-label {
+  max-inline-size: 8ch;
+  margin-inline-end: var(--button-icon-gap);
+  opacity: 1;
+  transition-delay: 0s, 0s, 50ms;
+}
+.proj-contact-email .icon-thumb,
+.proj-contact-email.copied .icon-email { display: none; }
+.proj-contact-email.copied .icon-thumb { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .proj-contact-email,
+  .proj-contact-email-label { transition: none; }
+}
+
+.proj-contact-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 
 @media (max-width: 768px) {
   .proj-contact { flex-wrap: wrap; gap: 16px; text-align: center; }
@@ -2930,7 +3027,7 @@ h1 .proj-inline-link svg {
   display: flex;
   flex-shrink: 0;
   margin-left: auto;
-  gap: 8px;
+  gap: var(--button-group-gap);
 }
 
 .proj-scenario-ctrl {
@@ -2938,8 +3035,8 @@ h1 .proj-inline-link svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--button-size);
+  height: var(--button-size);
   border-radius: 9999px;
   border: none;
   background: none;
@@ -3040,15 +3137,11 @@ h1 .proj-inline-link svg {
      the full width of the paragraph above it — align-self overrides
      that so the pill hugs its own (now much shorter) text instead. */
   align-self: flex-start;
-  gap: 4px;
-  /* min-height (not a fixed height, unlike .nav-link) — this label is
-     long enough to wrap to 2-3 lines in narrower layouts, and a rigid
-     40px box would clip it. border-radius: 9999px still caps a taller,
-     wrapped box in full semicircles, so it keeps reading as one pill. */
-  min-height: 40px;
-  padding: 8px 16px;
+  gap: var(--button-icon-gap);
+  min-height: var(--button-size);
+  padding: var(--button-padding-block) var(--button-padding-inline);
   font-size: var(--size-copy);
-  line-height: 1.4;
+  line-height: var(--button-line-height);
   letter-spacing: var(--tracking-ui);
   color: var(--color-muted);
   text-decoration: none;
@@ -3163,10 +3256,10 @@ h1 .proj-inline-link svg {
   grid-template-columns: repeat(2, minmax(76px, 1fr));
   grid-template-rows: minmax(0, 1fr);
   box-sizing: border-box;
-  height: 40px;
+  height: var(--button-size);
   position: relative;
   align-self: flex-start;
-  padding: 4px;
+  padding: var(--button-segment-inset);
   border-radius: 9999px;
   border: none;
   background-color: var(--color-bg);
@@ -3190,11 +3283,11 @@ h1 .proj-inline-link svg {
    same system rather than introducing a new curve. */
 .proj-compare-toggle-thumb {
   position: absolute;
-  top: 4px;
-  left: 4px;
+  top: var(--button-segment-inset);
+  left: var(--button-segment-inset);
   /* Equal grid columns keep the initial highlight aligned before measurement. */
-  width: calc((100% - 8px) / 2);
-  height: calc(100% - 8px);
+  width: calc((100% - 2 * var(--button-segment-inset)) / 2);
+  height: calc(100% - 2 * var(--button-segment-inset));
   background-color: var(--color-hover-bg);
   border-radius: 9999px;
   transform: translateX(100%);
@@ -3211,8 +3304,8 @@ h1 .proj-inline-link svg {
   justify-content: center;
   min-height: 0;
   /* Center the label without an additional optical offset. */
-  padding: 0 16px;
-  line-height: 1;
+  padding: 0 var(--button-padding-inline);
+  line-height: var(--button-line-height);
   font-family: var(--font);
   font-size: var(--size-copy);
   font-weight: 400;
@@ -3589,10 +3682,6 @@ h1 .proj-inline-link svg {
   aspect-ratio: 16 / 9;
 }
 
-.proj-archive-active-caption {
-  color: var(--color-text);
-}
-
 .proj-archive-copy {
   width: min(100%, 760px);
   margin-inline: auto;
@@ -3658,8 +3747,6 @@ h1 .proj-inline-link svg {
   .sidebar .list-row { padding: 12px 16px; }
   .sidebar { --size-display: clamp(20px, 6.5vw, 40px); }
   .home-intro { margin-top: 8px; padding-right: 8px; }
-  header nav { gap: 0; }
-  header nav .nav-link { padding-inline: 12px; }
   footer { padding-inline: 16px; }
   .proj-hero { padding-top: 80px; padding-bottom: 32px; }
   .proj-hero-split { gap: 24px; padding: 32px 16px 0; }
@@ -3674,11 +3761,8 @@ h1 .proj-inline-link svg {
   .proj-feature-media--screen-bg > .proj-feature-media-bg { inset: 0; }
   .proj-section-header--feature .proj-section-right { max-width: 60ch; }
   .proj-assistant-caption-row { left: 16px; right: 16px; bottom: 16px; gap: 12px; }
-  .proj-scenario-arrow, .proj-scenario-ctrl, .proj-assistant-play { min-width: 44px; min-height: 44px; }
-  .proj-scenario-arrows { gap: 8px; }
   .proj-contact { flex-direction: column; gap: 20px; padding: 32px 24px; }
   .proj-contact p { max-width: 36ch; }
-  .close-btn { width: 44px; height: 44px; }
   .scroll-meter { padding-bottom: 40px; }
   .scroll-meter-divider { margin-bottom: 40px; }
   .scroll-meter-group { font-size: clamp(30px, 7vw, 48px); }
@@ -3707,15 +3791,13 @@ h1 .proj-inline-link svg {
   .proj-about-fact { display: grid; grid-template-columns: minmax(88px, 28%) minmax(0, 1fr); gap: 16px; }
   .proj-about-fact-label { grid-column: 1; white-space: normal; }
   .proj-about-fact-value { grid-column: 2; }
-  .proj-about-camera-trigger { min-width: 40px; min-height: 40px; }
   .proj-trusted { overflow: hidden; }
   .proj-archive-carousel .proj-scenario-carousel { scroll-padding-inline: 16px; }
   .proj-archive-carousel-nav { align-self: flex-start; order: 4; }
 }
 
 @media (max-width: 600px) {
-  .sidebar .content-section > footer { height: auto; min-height: 40px; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
-  .sidebar footer .email-btn { padding-inline: var(--home-control-left) var(--home-control-right); }
+  .sidebar .content-section > footer { height: auto; min-height: var(--button-size); flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
   .sidebar .content-section { gap: 24px; }
 }
 
@@ -3750,7 +3832,7 @@ h1 .proj-inline-link svg {
 .external-link-lockup {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: var(--button-icon-gap);
 }
 .external-link-lockup .external-link-icon {
   position: static;
@@ -3758,6 +3840,15 @@ h1 .proj-inline-link svg {
   transform: none;
   flex-shrink: 0;
   vertical-align: baseline;
+}
+.external-link-lockup .external-link-icon--cap {
+  width: .625em;
+  height: .625em;
+  width: .84cap;
+  height: .84cap;
+  /* Fit the fixed 1.3px stroke inside the baseline-aligned box. */
+  padding: .65px;
+  overflow: visible;
 }
 
 /* Give desktop facts the full canvas while preserving the original value start. */
@@ -3803,16 +3894,16 @@ h1 .proj-inline-link svg {
 
 .proj-about-headline { text-wrap: balance; }
 
-/* Optical baseline correction for the compact arrow beside LinkedIn. */
-header .external-link-lockup .nav-external {
-  position: relative;
-  top: 1px;
+/* Keep the old optical offset on archived previews that use the smaller arrow. */
+@media (min-width: 769px) {
+  header .external-link-lockup .nav-external:not(.external-link-icon--cap) {
+    position: relative;
+    top: 1px;
+  }
 }
 
 /* Mobile stages own their backdrop, device inset, and controls as one box. */
 @media (max-width: 768px) {
-  header .external-link-lockup .nav-external { top: 0; }
-
   .proj-feature-media--screen-bg {
     width: calc(100% + 2 * var(--grid-margin));
     margin-inline: calc(-1 * var(--grid-margin));
@@ -3857,11 +3948,6 @@ header .external-link-lockup .nav-external {
   #proj-rivian-assistant .proj-assistant-example .proj-scenario-card { width: 100%; height: auto; }
   .proj-assistant-example .proj-scenario-media { width: 100%; flex: none; aspect-ratio: 9 / 16; }
 }
-@media (max-width: 600px) {
-  .sidebar footer .email-btn { --home-control-left: 12px; --home-control-right: 32px; }
-  body:not(.sidebar-mode) .sidebar footer .email-icons { right: 12px; }
-}
-
 /* Button artwork owns its stacking without relying on a reveal transform. */
 .proj-ai-day-cta,
 .proj-scenario-ctrl { isolation: isolate; }
@@ -4035,18 +4121,12 @@ header .external-link-lockup .nav-external {
   }
 }
 
-@media (max-width: 768px) {
-  .sidebar header .nav-link { --home-control-left: 12px; --home-control-right: 12px; }
-}
-
 /* Switch before full Home controls outgrow the narrow viewport. Keep
    the copied-email confirmation inside the same circle at this size. */
 @media (max-width: 380px) {
-  body:not(.sidebar-mode) .sidebar header nav { gap: 8px; }
-  body:not(.sidebar-mode) .sidebar .nav-link::before { border-color: var(--color-divider); }
   body:not(.sidebar-mode) .sidebar .nav-link:not(.about-btn) {
     /* Also constrain intrinsic measurement and in-flight inline widths. */
-    width: 40px !important;
+    width: var(--button-size) !important;
     padding-inline: 0 !important;
   }
   body:not(.sidebar-mode) .sidebar header .nav-link:not(.about-btn) .nav-label,
@@ -4056,7 +4136,7 @@ header .external-link-lockup .nav-external {
     transition-delay: 0s;
   }
   body:not(.sidebar-mode) .sidebar header .nav-icon-linkedin { opacity: 1; }
-  body:not(.sidebar-mode) .sidebar footer .email-icons { right: 12px; }
+  body:not(.sidebar-mode) .sidebar footer .email-icons { right: var(--email-icon-centered-inset); }
   body:not(.sidebar-mode) .sidebar .email-icons .icon-copy { opacity: 0; }
   body:not(.sidebar-mode) .sidebar .email-icons .icon-email { opacity: 1; }
 }
@@ -4128,7 +4208,7 @@ body.header-motion-ready.sidebar-mode .home-role {
 
 /* Keep the second row measurable while its child collapses. On phones the
    existing role row and intro grid-row:3 remain in force. */
-body.header-motion-ready .sidebar > header { grid-template-rows: 40px auto; }
+body.header-motion-ready .sidebar > header { grid-template-rows: var(--button-size) auto; }
 body.header-motion-ready .home-intro {
   display: block;
   width: var(--home-intro-width, 620px);
